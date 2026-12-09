@@ -166,6 +166,13 @@
     .rotation-rail .rotate-button { margin-left: 4px; }
     .auto-rotate { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; margin-left: auto; color: #dbe5ee; font-size: 14px; cursor: pointer; }
     .auto-rotate input { width: 22px; height: 22px; }
+    .serve-prompt { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 12px 10px 16px; border: 1px solid #6a5a24; border-radius: 12px; background: #2e2a17; }
+    .serve-prompt-text { color: #f3de94; font-size: 16px; font-weight: 750; }
+    .serve-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .serve-choice { display: inline-flex; min-height: 48px; align-items: center; gap: 10px; padding: 0 16px 0 10px; border: 1px solid #8a7a3a; border-radius: 11px; color: #fff; background: #3b341a; font-size: 15px; font-weight: 720; }
+    .serve-choice img { width: 28px; height: 28px; border-radius: 50%; }
+    .serve-choice:hover { border-color: #e9c349; background: #4a4120; }
+    .serve-choice:active { transform: scale(.97); }
     .inline-notice { grid-column: 1 / -1; margin: 0; color: #f3de94; font-size: 14px; font-weight: 600; }
 
     /* mini campo: chi è dove, chi serve */
@@ -529,6 +536,13 @@
       </div>
 
       <section class="scoreboard panel" id="scoreboard" aria-label="Tabellone, rotazione e campo">
+        <div class="serve-prompt" id="servePrompt" role="group" aria-labelledby="servePromptText" hidden>
+          <span class="serve-prompt-text" id="servePromptText">Chi batte per primo?</span>
+          <div class="serve-prompt-actions">
+            <button class="serve-choice" type="button" data-action="first-server" data-side="home"><img src="./assets/rosa-volley-logo.png" width="28" height="28" alt=""><span id="firstServerHome">Casa</span></button>
+            <button class="serve-choice" type="button" data-action="first-server" data-side="away"><img src="./assets/avversari-logo.svg" width="28" height="28" alt=""><span id="firstServerAway">Ospiti</span></button>
+          </div>
+        </div>
         <div class="sb-left">
           <div class="sb-main">
             <div class="sb-team">
@@ -651,7 +665,7 @@
             <li><b>Giocatrici</b>: controlla la rosa. Aggiungi, modifica numero, nome e ruolo, oppure rimuovi chi non c’è.</li>
             <li><b>Dati partita</b>: nomi delle due squadre e competizione.</li>
             <li><b>Formazione</b> (sotto il tabellone): scegli le sei titolari, fino a due liberi e la posizione della palleggiatrice.</li>
-            <li><b>Chi batte</b>: tocca l’etichetta tratteggiata <span class="guide-chip">BATTE</span> della squadra che serve per prima.</li>
+            <li><b>Chi batte</b>: a inizio set il tabellone chiede chi serve per primo. Tocca la squadra. Puoi cambiarlo dopo con l’etichetta tratteggiata <span class="guide-chip">BATTE</span>.</li>
           </ul>
         </section>
         <section>
@@ -1090,6 +1104,14 @@
       const setNumber = readOnly ? state.lastActiveSet : state.activeSet;
       $('#scoreHomeLabel').textContent = state.homeTeam;
       $('#scoreAwayLabel').textContent = state.awayTeam;
+      // A inizio set (0-0, nessun evento) l'app chiede chi batte per primo; sparisce con la scelta o al primo punto.
+      const askServe = !readOnly && !set.serveChosen && set.homeScore + set.awayScore === 0 && set.history.length === 0;
+      $('#servePrompt').hidden = !askServe;
+      if (askServe) {
+        $('#servePromptText').textContent = `Set ${setNumber} · chi batte per primo?`;
+        $('#firstServerHome').textContent = state.homeTeam;
+        $('#firstServerAway').textContent = state.awayTeam;
+      }
       $('#scoreHome').textContent = display.home;
       $('#scoreAway').textContent = display.away;
       ['home', 'away'].forEach((side) => {
@@ -1438,13 +1460,21 @@
           clearNotice();
           render();
         }
+      } else if (action === 'first-server') {
+        if (isReadOnly()) return;
+        const set = activeSet(); const side = button.dataset.side;
+        saveUndo();
+        set.server = side; set.startingServer = side; set.serveChosen = true;
+        addEvent('rotation', `Battuta iniziale: ${side === 'home' ? state.homeTeam : state.awayTeam}`);
+        clearNotice();
+        render();
       } else if (action === 'server') {
         if (isReadOnly()) return showNotice('Seleziona un set per cambiare la battuta.');
         const set = activeSet(); const side = button.dataset.side;
         if (set.server === side) return;
         saveUndo();
         set.server = side;
-        if (set.homeScore + set.awayScore === 0) set.startingServer = side;
+        if (set.homeScore + set.awayScore === 0) { set.startingServer = side; set.serveChosen = true; }
         addEvent('rotation', `Battuta: ${side === 'home' ? state.homeTeam : state.awayTeam}`);
         clearNotice();
         render();
