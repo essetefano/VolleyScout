@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172432">
+  <meta name="description" content="Demo 2 di VolleyScout: registrazione diretta dei fondamentali, senza selezionare la giocatrice.">
+  <title>VolleyScout — Demo 2 · Registrazione diretta</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --ink: #172432;
+      --muted: #64717d;
+      --line: #dce2e7;
+      --canvas: #f2f4f6;
+      --blue: #2563eb;
+      --blue-dark: #194fca;
+      --header-h: 64px;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--canvas); }
+    body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button:disabled { cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #6d9cff; outline-offset: 2px; }
+    ::selection { color: #10233d; background: #cfe0ff; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #e6eaee; }
+    ::-webkit-scrollbar-thumb { border: 2px solid #e6eaee; border-radius: 8px; background: #9da9b4; }
+    .icon { width: 20px; height: 20px; flex: 0 0 auto; }
+    [hidden] { display: none !important; }
+
+    /* ── Header con navigazione ── */
+    .app-header {
+      position: sticky; z-index: 30; top: 0; display: flex; min-height: var(--header-h);
+      align-items: center; gap: 22px; padding: 8px 24px; color: #fff; background: #172432;
+      box-shadow: 0 2px 8px rgb(18 33 49 / 14%);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.035em; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; color: #fff; background: var(--blue); }
+    .brand-mark .icon { width: 25px; height: 25px; }
+    .main-tabs { display: flex; flex: 1; align-items: center; gap: 4px; }
+    .tab {
+      position: relative; display: inline-flex; min-height: 44px; align-items: center; gap: 9px; padding: 0 14px;
+      border: 0; border-radius: 9px; color: #c3ccd5; background: transparent; font-size: 14px; font-weight: 650;
+    }
+    .tab:hover { color: #fff; background: #253546; }
+    .tab.active { color: #fff; background: #2d4258; box-shadow: inset 0 -3px 0 #5b8def; }
+    .tab-count { display: inline-grid; min-width: 22px; height: 22px; padding: 0 6px; place-items: center; border-radius: 12px; color: #e8eef5; background: #3b5168; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-action, .reset-button {
+      display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 13px;
+      border: 1px solid #495764; border-radius: 9px; color: #f7f9fb; background: transparent; font-size: 12px; font-weight: 650; white-space: nowrap;
+    }
+    .header-action:hover { border-color: #8392a0; background: #253546; }
+    .reset-button { border-color: var(--blue); background: var(--blue); }
+    .reset-button:hover { border-color: #3974f2; background: #3974f2; }
+
+    .main-content { width: 100%; max-width: 1760px; margin: 0 auto; padding: 18px 24px 16px; }
+    .demo-note {
+      display: flex; min-height: 38px; align-items: center; gap: 9px; margin-bottom: 14px; padding: 7px 12px;
+      border: 1px solid #d6e2f5; border-radius: 9px; color: #294d7f; background: #eef4fd; font-size: 12px;
+    }
+    .demo-note strong { color: #1e477d; }
+    .demo-note .icon { width: 18px; height: 18px; }
+    .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+    .page-heading h1 { margin: 0; color: #182635; font-size: clamp(23px, 2.2vw, 29px); font-weight: 760; letter-spacing: -.035em; line-height: 1.16; }
+    .page-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .set-picker { display: flex; min-height: 48px; align-items: center; gap: 4px; padding: 4px; border: 1px solid #d9e0e6; border-radius: 11px; background: #e9edf1; }
+    .set-picker button {
+      display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 6px; padding: 0 13px;
+      border: 0; border-radius: 8px; color: #526170; background: transparent; font-size: 12px; font-weight: 650; white-space: nowrap;
+    }
+    .set-picker button:hover { color: #233649; background: #f9fafb; }
+    .set-picker button.active { color: #1b4eae; background: #fff; box-shadow: 0 1px 3px rgb(20 38 55 / 14%); }
+    .set-picker small { color: #657587; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+    .panel-heading h2 { margin: 0; color: #1e2d3b; font-size: 17px; font-weight: 720; letter-spacing: -.02em; }
+    .heading-sub { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .heading-buttons { display: flex; gap: 8px; }
+    .button {
+      display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px;
+      border: 1px solid transparent; border-radius: 9px; font-size: 12px; font-weight: 680; white-space: nowrap;
+    }
+    .button:disabled { opacity: .48; }
+    .button-outline { border-color: #d3dbe2; color: #344657; background: #fff; }
+    .button-outline:hover { border-color: #aebac5; background: #f6f8fa; }
+    .button-primary { color: #fff; background: var(--blue); }
+    .button-primary:hover { background: var(--blue-dark); }
+    .text-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 0; border-radius: 8px; color: #2456b8; background: transparent; font-size: 12px; font-weight: 700; }
+    .text-button:hover:not(:disabled) { background: #eff4fc; }
+    .text-button:disabled { color: #87939e; }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--blue); }
+
+    /* ── Tabellone compatto ── */
+    .scoreboard { margin-bottom: 14px; padding: 14px 18px 12px; }
+    .score-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, auto) minmax(0, 1fr); align-items: center; gap: 12px; }
+    .team-score { display: grid; justify-items: center; gap: 6px; }
+    .score-team-name { max-width: 100%; overflow: hidden; color: #344556; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .score-line { display: flex; align-items: center; gap: 14px; }
+    .score-value { min-width: 1.5ch; color: #142437; font-size: clamp(54px, 6vw, 72px); font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.06em; line-height: 1; text-align: center; }
+    .score-value.bump { animation: bump 260ms ease-out; }
+    .score-control {
+      display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid #cdd6df; border-radius: 10px;
+      color: #35485a; background: #fff; transition: background 120ms ease, border-color 120ms ease;
+    }
+    .score-control:hover:not(:disabled) { border-color: #90a2b3; background: #f2f5f8; }
+    .score-control.primary { border-color: var(--blue); color: #fff; background: var(--blue); }
+    .score-control.primary:hover:not(:disabled) { border-color: var(--blue-dark); background: var(--blue-dark); }
+    .score-control:disabled { opacity: .45; }
+    .score-middle { display: grid; justify-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .08em; }
+    .live-pill, .status-pill {
+      display: inline-flex; min-height: 26px; align-items: center; gap: 7px; padding: 0 10px; border: 1px solid #cfe8d9; border-radius: 20px;
+      color: #17613c; background: #eff8f2; font-size: 11px; font-weight: 800; letter-spacing: .04em; white-space: nowrap;
+    }
+    .status-pill { border-color: #e5dfc9; color: #745a1c; background: #fbf7e9; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #24a36b; }
+    .sets-won { display: flex; align-items: center; gap: 8px; color: #536271; font-size: 12px; font-weight: 600; letter-spacing: 0; }
+    .sets-won b { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .sets-won strong { color: #213447; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .sets-won i { width: 1px; height: 15px; background: #d7dde3; }
+    .serve-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 12px; padding: 8px 12px;
+      border: 1px solid #e1e6eb; border-radius: 10px; background: #f7f9fb;
+    }
+    .serve-info { display: flex; align-items: center; gap: 9px; color: #263747; font-size: 13px; }
+    .serve-info .icon { color: #1f6fd0; }
+    .serve-info small, .rotation-label { white-space: nowrap; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+    .serve-info strong { font-weight: 700; }
+    .rotation-block { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: center; gap: 10px; }
+    .rotation-rail { display: flex; align-items: center; gap: 5px; }
+    .rotation-rail button {
+      display: grid; min-width: 40px; height: 40px; padding: 0 6px; place-items: center; border: 1px solid #d6dde4; border-radius: 8px;
+      color: #4f5f6e; background: #fff; font-size: 12px; font-weight: 700;
+    }
+    .rotation-rail button:hover:not(:disabled) { border-color: #9eacba; background: #f0f4f7; }
+    .rotation-rail button.active { border-color: #275fd0; color: #fff; background: #275fd0; }
+    .rotation-rail button:disabled { opacity: .48; }
+    .rotation-rail .rotate-button { margin-left: 3px; color: #1e50b0; }
+    .auto-rotate { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; color: #435363; font-size: 12px; cursor: pointer; }
+    .auto-rotate input { width: 18px; height: 18px; }
+    .inline-notice { margin: 8px 0 0; color: #885f00; font-size: 12px; font-weight: 600; }
+
+    /* ── Matrice di registrazione diretta ── */
+    .matrix-panel { padding: 14px 14px 12px; }
+    .matrix-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .mode-switch { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid #d5dde5; border-radius: 11px; background: #eaeef2; }
+    .mode-switch button {
+      display: inline-flex; min-height: 40px; align-items: center; gap: 7px; padding: 0 14px; border: 0; border-radius: 8px;
+      color: #4f5f6e; background: transparent; font-size: 12px; font-weight: 700;
+    }
+    .mode-switch button:hover:not(:disabled) { background: #f7f9fb; }
+    .mode-switch button[aria-pressed="true"] { color: #1b4eae; background: #fff; box-shadow: 0 1px 3px rgb(20 38 55 / 16%); }
+    .mode-switch button[data-mode="fix"][aria-pressed="true"] { color: #7a4f06; background: #fff3d9; box-shadow: 0 1px 3px rgb(120 80 10 / 22%); }
+    .mode-switch button:disabled { opacity: .5; }
+    .last-action {
+      display: flex; min-width: 0; flex: 1; min-height: 44px; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid #e1e6eb;
+      border-radius: 10px; color: #3e4e5e; background: #f7f9fb; font-size: 12px;
+    }
+    .last-action .tag { flex: 0 0 auto; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; }
+    .last-action .text { min-width: 0; overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .last-action .at { margin-left: auto; flex: 0 0 auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .last-action.empty .text { color: var(--muted); font-weight: 500; }
+    .last-action.fix { border-color: #ecd9ae; background: #fff8e8; }
+
+    .matrix-wrap { width: 100%; overflow-x: auto; border: 1px solid #e0e6eb; border-radius: 11px; -webkit-overflow-scrolling: touch; }
+    .matrix { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+    .matrix th, .matrix td { padding: 0; border: 0; text-align: center; }
+    .matrix thead th { background: #f3f6f8; }
+    .matrix .corner, .matrix .player-cell { position: sticky; z-index: 3; left: 0; width: 170px; min-width: 170px; text-align: left; }
+    .matrix .corner { padding: 0 12px; color: #536271; border-right: 1px solid #e3e8ec; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+    .group-head th, th.group-head { height: 42px; border-bottom: 1px solid #e3e8ec; }
+    .group-title { display: inline-flex; align-items: center; gap: 8px; color: #25384b; font-size: 12px; font-weight: 740; }
+    .group-title .icon { width: 22px; height: 22px; color: #2a62c9; }
+    .sub-head th { height: 26px; border-bottom: 1px solid #dfe5ea; color: #5c6b79; font-size: 11px; font-weight: 750; letter-spacing: .02em; }
+    .group-start { border-left: 1px solid #e3e8ec !important; }
+    .matrix tbody tr { background: #fff; }
+    .matrix tbody tr.bench-row { background: #fafbfc; }
+    .matrix tbody tr.player-tr td { border-top: 1px solid #edf0f3; }
+    .matrix tbody tr.label-row td { height: 30px; border-top: 1px solid #e3e8ec; border-bottom: 0; background: #f6f8fa; text-align: left; }
+    .matrix tbody tr.label-row:first-child td { border-top: 0; }
+    .label-row span { position: sticky; left: 12px; color: #5c6b79; font-size: 11px; font-weight: 800; letter-spacing: .09em; }
+    .matrix .player-cell { padding: 5px 10px 5px 12px; background: inherit; border-right: 1px solid #e3e8ec; }
+    .pc { display: flex; align-items: center; gap: 9px; }
+    .jersey { display: inline-grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid #d6dfe7; border-radius: 8px; color: #34485c; background: #fff; font-size: 13px; font-weight: 760; }
+    .pc-main { display: grid; min-width: 0; gap: 3px; }
+    .pc-name { overflow: hidden; color: #243546; font-size: 13px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+    .pc-meta { display: flex; align-items: center; gap: 7px; color: #64717d; font-size: 11px; font-weight: 650; }
+    .pc-meta b { color: #2a3c4e; }
+    .bench-row .pc-name { color: #5a6876; }
+    .role-badge { display: inline-grid; min-width: 22px; height: 20px; padding: 0 5px; place-items: center; border-radius: 6px; color: #44566a; background: #e8edf2; font-size: 11px; font-weight: 800; }
+    .role-p { color: #2454ad; background: #e6efff; }
+    .role-s { color: #176c53; background: #e4f3ec; }
+    .role-c { color: #8a5a08; background: #fff1d7; }
+    .role-o { color: #7546a2; background: #f1eafb; }
+    .role-l { color: #a64237; background: #fae9e5; }
+    .matrix td.cell-td { min-width: 43px; padding: 5px 1px; }
+    .matrix td.cell-td:last-child { padding-right: 6px; }
+    .matrix td.cell-td.group-start { padding-left: 6px; }
+
+    .cell {
+      --bg: #f1f3f5; --bd: #d9dee3; --fg: #56636f; --dk: #46535f;
+      position: relative; display: grid; width: 100%; min-width: 41px; max-width: 54px; height: 44px; margin: 0 auto; place-items: center;
+      border: 1px solid var(--bd); border-radius: 10px; color: var(--fg); background: var(--bg);
+      transition: transform 90ms ease, box-shadow 120ms ease, filter 120ms ease;
+    }
+    .cell .icon { width: 22px; height: 22px; }
+    .cell:hover:not(:disabled) { filter: brightness(.97); box-shadow: 0 1px 4px rgb(20 38 55 / 18%); }
+    .cell:active:not(:disabled) { transform: scale(.92); }
+    .cell:disabled { opacity: .38; }
+    .tone-point { --bg: #e1f4e8; --bd: #b8e0c8; --fg: #12693f; --dk: #12693f; }
+    .tone-pos { --bg: #e7f0ff; --bd: #bfd3fa; --fg: #1d53b4; --dk: #1d53b4; }
+    .tone-neu { --bg: #f0f2f4; --bd: #d6dce1; --fg: #55626e; --dk: #55626e; }
+    .tone-neg { --bg: #fff2d6; --bd: #efd69f; --fg: #85570a; --dk: #85570a; }
+    .tone-err { --bg: #fdeaec; --bd: #f2c5c8; --fg: #b0323a; --dk: #b0323a; }
+    .cell-count {
+      position: absolute; top: -6px; right: -4px; display: grid; min-width: 19px; height: 19px; padding: 0 5px; place-items: center;
+      border: 2px solid #fff; border-radius: 12px; color: #fff; background: var(--dk); font-size: 11px; font-weight: 800; line-height: 1;
+    }
+    .bench-row .cell-count { border-color: #fafbfc; }
+    .cell.flash { animation: flash 420ms ease-out; }
+    .correcting .cell:not(:disabled) { border-style: dashed; border-color: #d8a63c; }
+    .correcting .cell:not(:disabled)::after {
+      content: "−"; position: absolute; bottom: -6px; left: -4px; display: grid; width: 18px; height: 18px; place-items: center;
+      border: 2px solid #fff; border-radius: 50%; color: #fff; background: #c4880f; font-size: 13px; font-weight: 800; line-height: 1;
+    }
+    .matrix-wrap.correcting { border-color: #e6cd94; box-shadow: 0 0 0 3px #fff3d6; }
+    .matrix-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; color: #4a5a69; font-weight: 600; }
+    .legend i { display: inline-grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--bd); border-radius: 7px; color: var(--fg); background: var(--bg); }
+    .legend i .icon { width: 15px; height: 15px; }
+    .scroll-hint { display: none; }
+
+    .below-grid { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.25fr); gap: 14px; margin-top: 14px; }
+    .team-stats, .recent-events, .other-panel { padding: 16px; }
+    .stats-scope { color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .team-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px 15px; }
+    .team-stat-grid > div { display: grid; gap: 4px; }
+    .team-stat-grid span { color: #62717f; font-size: 12px; }
+    .team-stat-grid strong { color: #27394b; font-size: 18px; font-weight: 740; font-variant-numeric: tabular-nums; }
+    .event-list, .full-event-list { display: grid; margin: 0; padding: 0; list-style: none; }
+    .event-list li, .full-event-list li { display: grid; min-height: 40px; grid-template-columns: 42px 10px minmax(0, 1fr) auto; align-items: center; gap: 9px; border-bottom: 1px solid #edf0f3; }
+    .event-list li:last-child, .full-event-list li:last-child { border-bottom: 0; }
+    .event-list time, .full-event-list time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .event-marker { width: 8px; height: 8px; border-radius: 50%; background: #8293a2; }
+    .event-marker.skill { background: #3673d3; }
+    .event-marker.score { background: #219368; }
+    .event-marker.substitution { background: #c08826; }
+    .event-description { min-width: 0; overflow: hidden; color: #3e4e5e; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .event-score { color: #35495c; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .app-footer { display: flex; justify-content: space-between; gap: 15px; padding: 18px 2px 4px; color: #65727e; font-size: 11px; }
+
+    /* ── Altre schermate ── */
+    .screen { min-width: 0; }
+    .roster-table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e0e6eb; border-radius: 9px; -webkit-overflow-scrolling: touch; }
+    table.plain { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; text-align: left; }
+    .plain th { height: 40px; padding: 0 10px; color: #536271; background: #f3f6f8; font-size: 11px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+    .plain td { height: 48px; padding: 5px 10px; border-top: 1px solid #e9edf0; color: #3c4d5c; }
+    .stat-positive { color: #176b44; }
+    .stat-negative { color: #b5373e; }
+    .rotation-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .rotation-callout { display: grid; min-height: 118px; align-content: center; gap: 6px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .rotation-callout span { color: #60707e; font-size: 11px; font-weight: 800; letter-spacing: .09em; }
+    .rotation-callout strong { color: #24374a; font-size: 28px; font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+    .rotation-callout small { color: var(--muted); font-size: 12px; }
+    .rotation-callout.current { border-color: #b7cafa; background: #f3f7ff; }
+    .rotation-callout.current strong { color: #1f55b7; }
+    .rotation-table { min-width: 850px; }
+    .rotation-table td, .rotation-table th { text-align: center; }
+    .rotation-table td:first-child, .rotation-table th:first-child { text-align: left; }
+    .current-row { background: #f1f6ff; }
+    .current-tag { margin-left: 8px; padding: 4px 8px; border-radius: 4px; color: #1e51b0; background: #dfeaff; font-size: 11px; font-weight: 800; }
+    .full-event-list li { min-height: 50px; grid-template-columns: 46px 48px 10px minmax(0, 1fr) 45px 54px; gap: 11px; }
+    .history-set { display: inline-grid; min-height: 25px; place-items: center; border: 1px solid #dce4ec; border-radius: 5px; color: #465b70; background: #f5f7f9; font-size: 11px; font-weight: 750; }
+    .empty-state { display: grid; min-height: 160px; align-content: center; justify-items: center; gap: 10px; color: #60707e; text-align: center; }
+    .empty-state h2 { margin: 0; color: #2a3c4d; font-size: 18px; }
+    .empty-state p { margin: 0; font-size: 12px; }
+
+    dialog { width: min(500px, calc(100% - 24px)); max-height: 88vh; padding: 0; overflow: auto; border: 1px solid #d8e0e7; border-radius: 13px; color: var(--ink); background: #fff; box-shadow: 0 18px 55px rgb(7 20 34 / 28%); }
+    dialog::backdrop { background: rgb(16 29 42 / 54%); }
+    .dialog-heading { position: sticky; top: 0; display: flex; min-height: 62px; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid #e3e8ec; background: #fff; }
+    .dialog-heading h2 { margin: 0; color: #1d2d3c; font-size: 17px; }
+    .dialog-content { display: grid; gap: 14px; padding: 0 0 19px; }
+    .dialog-content > :not(.dialog-heading) { margin-right: 19px; margin-left: 19px; }
+    .dialog-copy { margin: 0; color: #586877; font-size: 13px; line-height: 1.5; }
+    .dialog-field { display: grid; gap: 6px; color: #344657; font-size: 12px; font-weight: 700; }
+    .dialog-field input, .dialog-field select { width: 100%; height: 44px; padding: 0 11px; border: 1px solid #cbd4dc; border-radius: 8px; color: #263747; background: #fff; font-size: 14px; }
+    .dialog-player-list { display: grid; max-height: 270px; overflow: auto; border: 1px solid #e0e6eb; border-radius: 8px; }
+    .dialog-player { display: grid; min-height: 46px; grid-template-columns: 20px 32px minmax(0, 1fr) 26px; align-items: center; gap: 9px; padding: 5px 10px; border-bottom: 1px solid #edf0f2; cursor: pointer; }
+    .dialog-player:last-child { border-bottom: 0; }
+    .dialog-player .player-name { overflow: hidden; font-size: 13px; font-weight: 640; text-overflow: ellipsis; white-space: nowrap; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 3px; }
+    .form-error { margin: 0; color: #a82f37; font-size: 12px; font-weight: 600; }
+
+    @keyframes flash {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--dk) 55%, transparent); }
+      30% { transform: scale(1.14); box-shadow: 0 0 0 7px color-mix(in srgb, var(--dk) 0%, transparent); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+    }
+    @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+    @media (max-width: 1100px) {
+      .app-header { gap: 14px; padding-right: 16px; padding-left: 16px; }
+      .tab { padding: 0 11px; }
+      .header-action span { display: none; }
+      .header-action { width: 44px; padding: 0; }
+      .main-content { padding-right: 16px; padding-left: 16px; }
+      .scroll-hint { display: inline; }
+    }
+    @media (max-width: 900px) {
+      .app-header { flex-wrap: wrap; row-gap: 6px; padding-top: 8px; padding-bottom: 6px; }
+      .brand { margin-right: auto; }
+      .main-tabs { order: 3; flex-basis: 100%; justify-content: stretch; }
+      .tab { flex: 1; justify-content: center; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .set-picker { width: 100%; justify-content: space-between; overflow-x: auto; }
+      .below-grid { grid-template-columns: minmax(0, 1fr); }
+      .serve-strip { justify-content: space-between; }
+      .rotation-block { order: 3; flex-basis: 100%; justify-content: space-between; }
+      .matrix-toolbar { flex-wrap: wrap; }
+      .last-action { order: 3; flex-basis: 100%; }
+    }
+    @media (max-width: 640px) {
+      .main-content { padding: 12px 10px 10px; }
+      .demo-note { font-size: 11px; }
+      .tab span:not(.tab-count) { display: none; }
+      .reset-button { padding: 0 10px; font-size: 11px; }
+      .header-action { width: 40px; min-height: 40px; }
+      .app-header { padding-right: 10px; padding-left: 10px; }
+      .brand { gap: 8px; font-size: 16px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .hide-sm { display: none; }
+      .matrix .corner, .matrix .player-cell { width: 132px; min-width: 132px; padding-left: 8px; padding-right: 6px; }
+      .jersey { width: 28px; height: 28px; font-size: 12px; }
+      .pc { gap: 7px; }
+      .pc-name { font-size: 12px; }
+      .pc-stats { display: none; }
+      .scoreboard { padding: 12px 10px 10px; }
+      .score-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 6px; }
+      .score-middle { grid-column: 1 / -1; order: -1; display: flex; align-items: center; justify-content: center; gap: 10px; }
+      .score-line { gap: 6px; }
+      .score-control { width: 40px; height: 46px; }
+      .score-value { font-size: 52px; }
+      .score-team-name { font-size: 12px; }
+      .sets-won b { display: none; }
+      .sets-won::after { content: attr(data-sets); font-size: 12px; font-weight: 700; }
+      .sets-won i { display: none; }
+      .serve-strip { gap: 6px 12px; }
+      .rotation-block { flex-wrap: wrap; }
+      .rotation-rail { width: 100%; }
+      .rotation-rail button { min-width: 0; flex: 1; }
+      .matrix-panel { padding: 10px 8px; }
+      .panel-heading { flex-wrap: wrap; }
+      .heading-buttons { width: 100%; }
+      .heading-buttons .button { flex: 1; }
+      .team-stat-grid { gap: 12px 8px; }
+      .rotation-summary { gap: 7px; }
+      .rotation-callout { min-height: 100px; padding: 11px 9px; }
+      .rotation-callout strong { font-size: 24px; }
+      .full-event-list li { min-height: 50px; grid-template-columns: 37px 38px 8px minmax(0, 1fr) 34px 43px; gap: 6px; }
+      .app-footer { flex-direction: column; gap: 5px; }
+      dialog { width: 100%; max-height: 90vh; margin-bottom: 0; border-radius: 14px 14px 0 0; }
+      .dialog-actions .button { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark" id="brandMark"></span><span>VolleyScout</span></div>
+    <nav class="main-tabs" aria-label="Navigazione principale">
+      <button class="tab active" type="button" data-view="match" data-icon="court" aria-current="page"><span>Partita</span></button>
+      <button class="tab" type="button" data-view="players" data-icon="jersey"><span>Giocatrici</span></button>
+      <button class="tab" type="button" data-view="rotations" data-icon="rotation"><span>Rotazioni</span></button>
+      <button class="tab" type="button" data-view="history" data-icon="history"><span>Cronologia</span><span class="tab-count" id="navEventCount">0</span></button>
+    </nav>
+    <div class="header-actions">
+      <button class="header-action" type="button" data-action="edit-match" data-icon="edit" aria-label="Dati partita"><span>Dati partita</span></button>
+      <button class="header-action" type="button" data-action="export" data-icon="download" aria-label="Esporta CSV"><span>Esporta CSV</span></button>
+      <button class="reset-button" type="button" data-action="reset-demo"><span>Ripristina<span class="hide-sm"> demo</span></span></button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="demo-note" role="note"><span data-icon="info"></span><span><strong>Demo 2 · registrazione diretta.</strong> Ogni giocatrice ha i suoi pulsanti sempre pronti: un solo tocco registra il fondamentale. Le modifiche si azzerano ricaricando la pagina.</span></div>
+
+    <section class="screen" id="screen-match">
+      <div class="page-heading">
+        <div><h1>Partita in corso</h1><p class="page-subtitle" id="matchSubtitle"></p></div>
+        <div class="set-picker" aria-label="Seleziona set">
+          <button type="button" data-action="set" data-set="total">Totale</button>
+          <button type="button" data-action="set" data-set="1">Set 1</button>
+          <button type="button" data-action="set" data-set="2">Set 2</button>
+          <button type="button" data-action="set" data-set="3">Set 3</button>
+          <button type="button" data-action="set" data-set="4">Set 4</button>
+          <button type="button" data-action="set" data-set="5">Set 5</button>
+        </div>
+      </div>
+
+      <section class="scoreboard panel" aria-label="Punteggio e rotazione">
+        <div class="score-row">
+          <div class="team-score">
+            <span class="score-team-name" id="scoreHomeLabel"></span>
+            <div class="score-line">
+              <button class="score-control" type="button" data-action="score" data-side="home" data-delta="-1" data-icon="minus" aria-label="Togli un punto alla squadra di casa"></button>
+              <strong class="score-value" id="scoreHome">0</strong>
+              <button class="score-control primary" type="button" data-action="score" data-side="home" data-icon="plus" aria-label="Aggiungi un punto alla squadra di casa"></button>
+            </div>
+          </div>
+          <div class="score-middle"><span id="setLabel">SET 1</span><span class="live-pill" id="setStatus"></span><div class="sets-won" id="setsWon"></div></div>
+          <div class="team-score">
+            <span class="score-team-name" id="scoreAwayLabel"></span>
+            <div class="score-line">
+              <button class="score-control" type="button" data-action="score" data-side="away" data-delta="-1" data-icon="minus" aria-label="Togli un punto alla squadra ospite"></button>
+              <strong class="score-value" id="scoreAway">0</strong>
+              <button class="score-control primary" type="button" data-action="score" data-side="away" data-icon="plus" aria-label="Aggiungi un punto alla squadra ospite"></button>
+            </div>
+          </div>
+        </div>
+        <div class="serve-strip">
+          <div class="serve-info"><span data-icon="serve"></span><span><small>AL SERVIZIO</small> <strong id="serverName"></strong></span></div>
+          <div class="rotation-block"><span class="rotation-label">ROTAZIONE PALLEGGIATRICE</span><div class="rotation-rail" id="rotationRail" aria-label="Imposta rotazione"></div></div>
+          <label class="auto-rotate"><input type="checkbox" id="autoRotate" checked> Rotazione automatica</label>
+        </div>
+        <p class="inline-notice" id="notice" role="status" hidden></p>
+      </section>
+
+      <section class="matrix-panel panel" aria-label="Registrazione fondamentali">
+        <div class="panel-heading">
+          <div><h2 id="matrixHeading">Giocatrici</h2><p class="heading-sub">Tocca l’icona nella riga della giocatrice: l’azione viene registrata subito.</p></div>
+          <div class="heading-buttons">
+            <button class="button button-outline" type="button" data-action="formation" data-icon="court">Formazione</button>
+            <button class="button button-outline" type="button" data-action="substitution" data-icon="swap">Cambi</button>
+          </div>
+        </div>
+        <div class="matrix-toolbar">
+          <div class="mode-switch" role="group" aria-label="Modalità di inserimento">
+            <button type="button" data-action="mode" data-mode="add" data-icon="plus" aria-pressed="true">Registra</button>
+            <button type="button" data-action="mode" data-mode="fix" data-icon="minus" aria-pressed="false">Correggi</button>
+          </div>
+          <div class="last-action empty" id="lastAction" role="status" aria-live="polite"></div>
+          <button class="text-button" type="button" data-action="undo" data-icon="undo" disabled>Annulla</button>
+        </div>
+        <div class="matrix-wrap" id="matrixWrap">
+          <table class="matrix" id="matrix"><thead id="matrixHead"></thead><tbody id="matrixBody"></tbody></table>
+        </div>
+        <div class="matrix-foot">
+          <div class="legend" id="legend"></div>
+          <span>Punti e errori aggiornano il punteggio in automatico<span class="scroll-hint"> · scorri per vedere tutte le colonne</span></span>
+        </div>
+      </section>
+
+      <div class="below-grid">
+        <section class="team-stats panel"><div class="panel-heading"><h2>Totale squadra</h2><span class="stats-scope" id="teamScope">SET 1</span></div><div class="team-stat-grid" id="teamStats"></div></section>
+        <section class="recent-events panel"><div class="panel-heading"><h2>Ultimi eventi</h2></div><ol class="event-list" id="recentEvents"></ol></section>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-players" hidden>
+      <div class="page-heading"><div><h1>Rosa giocatrici</h1><p class="page-subtitle">Statistiche dimostrative della partita</p></div></div>
+      <section class="other-panel panel"><div class="panel-heading"><h2 id="rosterHeading">Giocatrici</h2><span class="stats-scope">TOTALE PARTITA</span></div><div class="roster-table-wrap"><table class="plain"><thead><tr><th>MAGLIA</th><th>NOME</th><th>RUOLO</th><th>PT+</th><th>ERR</th><th>+/−</th></tr></thead><tbody id="rosterRows"></tbody></table></div></section>
+    </section>
+    <section class="screen" id="screen-rotations" hidden>
+      <div class="page-heading"><div><h1>Statistiche rotazioni</h1><p class="page-subtitle">Punti e fondamentali per rotazione</p></div></div>
+      <div class="rotation-summary" id="rotationSummary"></div>
+      <section class="other-panel panel"><div class="panel-heading"><h2>Rendimento per rotazione</h2><span class="stats-scope" id="rotationScope">SET 1</span></div><div class="roster-table-wrap"><table class="plain rotation-table"><thead><tr><th>ROT.</th><th>PF</th><th>PS</th><th>SALDO</th><th>RIC. TOT</th><th>ATT. TOT</th><th>KILL%</th><th>SERV. ACE</th><th>MURO PTO</th></tr></thead><tbody id="rotationRows"></tbody></table></div></section>
+    </section>
+    <section class="screen" id="screen-history" hidden>
+      <div class="page-heading"><div><h1>Cronologia partita</h1><p class="page-subtitle">Eventi recenti, dal più nuovo al più vecchio</p></div></div>
+      <section class="other-panel panel"><div class="panel-heading"><h2 id="historyHeading">Eventi</h2><span class="stats-scope">DEMO</span></div><ol class="full-event-list" id="historyEvents"></ol></section>
+    </section>
+    <footer class="app-footer"><span>VolleyScout · Demo 2 locale non sincronizzata</span><span>I nomi e i dati mostrati sono dimostrativi</span></footer>
+  </main>
+
+  <dialog id="matchDialog" aria-labelledby="matchDialogTitle">
+    <form class="dialog-content" id="matchForm">
+      <div class="dialog-heading"><h2 id="matchDialogTitle">Dati partita</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
+      <label class="dialog-field">Squadra casa<input name="home" required maxlength="35"></label>
+      <label class="dialog-field">Squadra ospite<input name="away" required maxlength="35"></label>
+      <label class="dialog-field">Competizione<input name="competition" maxlength="60"></label>
+      <div class="dialog-actions"><button class="button button-primary" type="submit">Salva dati</button></div>
+    </form>
+  </dialog>
+  <dialog id="formationDialog" aria-labelledby="formationTitle">
+    <form class="dialog-content" id="formationForm">
+      <div class="dialog-heading"><h2 id="formationTitle">Formazione dimostrativa</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
+      <p class="dialog-copy">Seleziona sei giocatrici per il sestetto. La rosa e la formazione sono solo dimostrative.</p>
+      <div class="dialog-player-list" id="formationPlayers"></div>
+      <label class="dialog-field">Rotazione iniziale<select name="rotation"></select></label>
+      <p class="form-error" id="formationError" hidden>Seleziona esattamente sei giocatrici.</p>
+      <div class="dialog-actions"><button class="button button-primary" type="submit">Applica formazione</button></div>
+    </form>
+  </dialog>
+  <dialog id="substitutionDialog" aria-labelledby="substitutionTitle">
+    <form class="dialog-content" id="substitutionForm">
+      <div class="dialog-heading"><h2 id="substitutionTitle">Sostituzione</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
+      <p class="dialog-copy">Prova un cambio tra il sestetto e la panchina. In questa demo il limite è di sei cambi regolari.</p>
+      <label class="dialog-field">Esce<select name="outgoing" required></select></label>
+      <label class="dialog-field">Entra<select name="incoming" required></select></label>
+      <p class="form-error" id="substitutionError" hidden></p>
+      <div class="dialog-actions"><button class="button button-primary" type="submit">Conferma cambio</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    'use strict';
+    const ROTATIONS = ['P1', 'P6', 'P5', 'P4', 'P3', 'P2'];
+
+    /* Icone dedicate: ogni fondamentale e ogni esito ha un disegno riconoscibile a colpo d'occhio. */
+    const ICONS = {
+      // interfaccia
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      minus: '<path d="M5 12h14"/>',
+      undo: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/>',
+      rotation: '<path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/>',
+      edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+      history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2"/>',
+      court: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7.5 5v14M16.5 5v14"/>',
+      jersey: '<path d="M9 3 3 6l2 4 3-1v12h8V9l3 1 2-4-6-3a3 3 0 0 1-6 0Z"/>',
+      swap: '<path d="M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/>',
+      ball: '<circle cx="12" cy="12" r="9"/><path d="M12 3c0 5 2.500 9 8.500 9.500M3.200 9.200C8.500 9 12.500 11 14 15.500c.5 1.700.6 3.500.4 5.300M20 16.500C15 15.500 10.500 12.500 9.500 3.500"/>',
+      // fondamentali
+      serve: '<circle cx="7" cy="17" r="3.500"/><path d="M9.500 13C11 9 14.500 6.500 20 6.500M16.500 3.500 20 6.500l-3 3"/>',
+      receive: '<circle cx="12" cy="6.500" r="3.200"/><path d="M4 13h16M6 13c0 4 2.500 7 6 7s6-3 6-7"/>',
+      attack: '<path d="M3.500 3.500 11 11M11 5v6H5"/><circle cx="17" cy="17" r="4"/><path d="M14.200 14.200l5.600 5.600"/>',
+      block: '<rect x="5.500" y="3" width="5" height="13" rx="2.500"/><rect x="13.500" y="3" width="5" height="13" rx="2.500"/><path d="M3 20h18"/>',
+      defense: '<path d="M12 3 5 6v5.500c0 4.500 3 7.500 7 9.500 4-2 7-5 7-9.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/>',
+      // esiti
+      point: '<path d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/>',
+      perfect: '<path d="m3 13 4 4 7-9M11 15l2 2 8-10"/>',
+      check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+      alert: '<path d="M12 6v8M12 18h.01"/>',
+      dash: '<path d="M6 12h12"/>',
+      cross: '<path d="m6 6 12 12M18 6 6 18"/>',
+      stuffed: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+    };
+    const icon = (name, size = 20) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+    const GROUPS = [
+      { id: 'Battuta', icon: 'serve' }, { id: 'Ricezione', icon: 'receive' }, { id: 'Attacco', icon: 'attack' },
+      { id: 'Muro', icon: 'block' }, { id: 'Difesa', icon: 'defense' },
+    ];
+    const SKILLS = [
+      { key: 's_ace', group: 'Battuta', label: 'Ace', tone: 'point', icon: 'point', impact: 1 },
+      { key: 's_pos', group: 'Battuta', label: 'Positiva', short: 'Pos', tone: 'pos', icon: 'check', impact: 0 },
+      { key: 's_neu', group: 'Battuta', label: 'Neutra', short: 'Neu', tone: 'neu', icon: 'alert', impact: 0 },
+      { key: 's_err', group: 'Battuta', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
+      { key: 'r_perf', group: 'Ricezione', label: 'Perfetta', short: 'Perf', tone: 'point', icon: 'perfect', impact: 0 },
+      { key: 'r_pos', group: 'Ricezione', label: 'Positiva', short: 'Pos', tone: 'pos', icon: 'check', impact: 0 },
+      { key: 'r_neg', group: 'Ricezione', label: 'Negativa', short: 'Neg', tone: 'neg', icon: 'dash', impact: 0 },
+      { key: 'r_err', group: 'Ricezione', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
+      { key: 'a_pto', group: 'Attacco', label: 'Punto', short: 'Pto', tone: 'point', icon: 'point', impact: 1 },
+      { key: 'a_pos', group: 'Attacco', label: 'Positivo / difeso', short: 'Pos', tone: 'pos', icon: 'check', impact: 0 },
+      { key: 'a_mur', group: 'Attacco', label: 'Murato', short: 'Mur', tone: 'neg', icon: 'stuffed', impact: -1 },
+      { key: 'a_err', group: 'Attacco', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
+      { key: 'b_pto', group: 'Muro', label: 'Punto', short: 'Pto', tone: 'point', icon: 'point', impact: 1 },
+      { key: 'b_pos', group: 'Muro', label: 'Tocco', short: 'Tocco', tone: 'pos', icon: 'check', impact: 0 },
+      { key: 'b_err', group: 'Muro', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
+      { key: 'd_pos', group: 'Difesa', label: 'Positiva', short: 'Pos', tone: 'pos', icon: 'check', impact: 0 },
+      { key: 'd_err', group: 'Difesa', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
+    ];
+    SKILLS[0].short = 'Ace';
+    const LEGEND = [
+      ['point', 'point', 'Punto / ace'], ['perfect', 'point', 'Perfetta'], ['check', 'pos', 'Positivo'],
+      ['alert', 'neu', 'Neutro'], ['dash', 'neg', 'Negativo'], ['stuffed', 'neg', 'Murato'], ['cross', 'err', 'Errore'],
+    ];
+    const ROLE_NAMES = { P: 'Palleggiatrice', S: 'Schiacciatrice', C: 'Centrale', O: 'Opposto', L: 'Libero' };
+
+    const players = [
+      { id: 'g1', number: 3, name: 'Giulia Riva', role: 'P', onCourt: true },
+      { id: 'g2', number: 5, name: 'Arianna Conti', role: 'S', onCourt: true },
+      { id: 'g3', number: 7, name: 'Paola Moretti', role: 'O', onCourt: true },
+      { id: 'g4', number: 9, name: 'Martina Galli', role: 'C', onCourt: true },
+      { id: 'g5', number: 12, name: 'Elisa Neri', role: 'C', onCourt: true },
+      { id: 'g6', number: 14, name: 'Federica Sala', role: 'S', onCourt: true },
+      { id: 'g7', number: 2, name: 'Marta Valli', role: 'L', onCourt: false },
+      { id: 'g8', number: 8, name: 'Sofia Bassi', role: 'S', onCourt: false },
+    ];
+    const initialStats = {
+      g1: { s_ace: 1, s_pos: 2, s_neu: 1, s_err: 1, r_perf: 1, r_pos: 2, a_pto: 1, b_pto: 1 },
+      g2: { s_pos: 1, r_perf: 2, r_pos: 3, r_neg: 1, a_pto: 2, a_pos: 2, a_err: 1 },
+      g3: { s_ace: 1, s_err: 1, a_pto: 5, a_pos: 3, a_mur: 1, a_err: 1 },
+      g4: { r_pos: 1, a_pto: 1, b_pto: 2, b_pos: 1 },
+      g5: { r_perf: 1, r_neg: 1, a_pto: 2, a_pos: 1, b_pto: 1 },
+      g6: { s_pos: 2, r_perf: 1, r_pos: 2, d_pos: 2, d_err: 1, a_pto: 2 },
+      g7: { r_perf: 2, r_pos: 1, d_pos: 4, d_err: 1 },
+      g8: {},
+    };
+    // `seq` cresce a ogni evento: l'ordine cronologico non dipende dal formato dell'id.
+    let eventSeq = 100;
+    const demoEvents = [
+      { seq: 4, time: '15:42', kind: 'skill', description: 'Attacco · Punto · #7 Paola Moretti', score: '18-16', rotation: 'P6' },
+      { seq: 3, time: '15:41', kind: 'skill', description: 'Ricezione · Positiva · #14 Federica Sala', score: '17-16', rotation: 'P6' },
+      { seq: 2, time: '15:39', kind: 'score', description: 'Riviera Team +1 punto', score: '17-16', rotation: 'P6' },
+      { seq: 1, time: '15:38', kind: 'skill', description: 'Muro · Punto · #9 Martina Galli', score: '17-15', rotation: 'P6' },
+    ];
+    function makeSet(homeScore = 0, awayScore = 0, rotation = 'P1', history = [], stats = {}) {
+      return {
+        homeScore, awayScore, startingServer: 'home', server: 'home', rotation,
+        currentCourt: players.filter((player) => player.onCourt).map((player) => player.id),
+        stats: structuredClone(stats), history: structuredClone(history), substitutions: 0,
+        rotationStats: Object.fromEntries(ROTATIONS.map((id) => [id, { pointsFor: 0, pointsAgainst: 0, stats: {} }])),
+      };
+    }
+    const setOne = makeSet(18, 16, 'P6', demoEvents, initialStats);
+    [[3, 4], [5, 3], [3, 3], [2, 2], [3, 2], [2, 2]].forEach(([forPoints, againstPoints], index) => {
+      const row = setOne.rotationStats[ROTATIONS[index]];
+      row.pointsFor = forPoints;
+      row.pointsAgainst = againstPoints;
+    });
+    const state = {
+      homeTeam: 'Aurora Volley', awayTeam: 'Riviera Team', competition: 'Semifinale · Under 18',
+      activeSet: 1, lastActiveSet: 1, activeView: 'match',
+      correctionMode: false, autoRotate: true, flash: null, bump: null,
+      sets: { 1: setOne, 2: makeSet(21, 19, 'P1', [], initialStats), 3: makeSet(), 4: makeSet(), 5: makeSet() },
+    };
+    const undoStack = [];
+    const $ = (selector) => document.querySelector(selector);
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const activeSet = () => state.sets[state.activeSet === 'total' ? state.lastActiveSet : state.activeSet];
+    const visibleSets = () => state.activeSet === 'total' ? Object.values(state.sets) : [activeSet()];
+    const isReadOnly = () => state.activeSet === 'total';
+    const allEvents = () => Object.entries(state.sets).flatMap(([setNumber, set]) => set.history.map((event) => ({ ...event, setNumber }))).sort((a, b) => b.seq - a.seq);
+    const scoreForDisplay = () => isReadOnly()
+      ? Object.values(state.sets).reduce((total, set) => ({ home: total.home + set.homeScore, away: total.away + set.awayScore }), { home: 0, away: 0 })
+      : { home: activeSet().homeScore, away: activeSet().awayScore };
+    const emptyStats = () => Object.fromEntries(SKILLS.map(({ key }) => [key, 0]));
+    function statsFor(playerId, sets = visibleSets()) {
+      const result = emptyStats();
+      sets.forEach((set) => Object.entries(set.stats[playerId] || {}).forEach(([key, count]) => { result[key] = (result[key] || 0) + count; }));
+      return result;
+    }
+    function totalStats() {
+      return players.reduce((total, player) => {
+        const counts = statsFor(player.id);
+        Object.keys(total).forEach((key) => { total[key] += counts[key] || 0; });
+        return total;
+      }, emptyStats());
+    }
+    function formulas(counts) {
+      const sum = (...keys) => keys.reduce((total, key) => total + (counts[key] || 0), 0);
+      const percent = (numerator, denominator) => denominator ? `${Math.round(numerator / denominator * 100)}%` : '—';
+      const serves = sum('s_ace', 's_pos', 's_neu', 's_err');
+      const receptions = sum('r_perf', 'r_pos', 'r_neg', 'r_err');
+      const attacks = sum('a_pto', 'a_pos', 'a_mur', 'a_err');
+      const points = sum('s_ace', 'a_pto', 'b_pto');
+      const errors = sum('s_err', 'r_err', 'a_mur', 'a_err', 'b_err', 'd_err');
+      return {
+        points, errors, plusMinus: points - errors,
+        serveEfficiency: percent(sum('s_ace') - sum('s_err'), serves),
+        receivePositive: percent(sum('r_perf', 'r_pos'), receptions),
+        attackKill: percent(sum('a_pto'), attacks),
+      };
+    }
+    function addEvent(kind, description) {
+      const set = activeSet();
+      set.history.unshift({
+        seq: ++eventSeq,
+        time: new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' }).format(new Date()),
+        kind, description, score: `${set.homeScore}-${set.awayScore}`, rotation: set.rotation,
+      });
+      set.history = set.history.slice(0, 100);
+    }
+    function saveUndo() {
+      if (isReadOnly()) return false;
+      undoStack.push({ setId: state.activeSet, snapshot: structuredClone(activeSet()) });
+      return true;
+    }
+    function addPoint(side) {
+      const set = activeSet();
+      const previousServer = set.server;
+      if (side === 'home') {
+        set.homeScore += 1;
+        set.rotationStats[set.rotation].pointsFor += 1;
+        if (previousServer === 'away' && state.autoRotate) set.rotation = ROTATIONS[(ROTATIONS.indexOf(set.rotation) + 1) % ROTATIONS.length];
+      } else {
+        set.awayScore += 1;
+        set.rotationStats[set.rotation].pointsAgainst += 1;
+      }
+      set.server = side;
+    }
+    function score(side, delta) {
+      const set = activeSet();
+      const field = side === 'home' ? 'homeScore' : 'awayScore';
+      if (isReadOnly()) return showNotice('Il totale partita è in sola lettura. Seleziona un set.');
+      if (delta < 0 && set[field] === 0) return showNotice('Il punteggio non può scendere sotto zero.');
+      saveUndo();
+      if (delta > 0) addPoint(side);
+      else {
+        set[field] -= 1;
+        const key = side === 'home' ? 'pointsFor' : 'pointsAgainst';
+        set.rotationStats[set.rotation][key] = Math.max(0, set.rotationStats[set.rotation][key] - 1);
+      }
+      state.bump = side;
+      addEvent('score', `${side === 'home' ? state.homeTeam : state.awayTeam} ${delta > 0 ? '+1 punto' : '−1 punto'}`);
+      clearNotice();
+      render();
+    }
+    function recordSkill(playerId, skillKey) {
+      if (isReadOnly()) return showNotice('Seleziona un set per registrare un fondamentale.');
+      const player = players.find((item) => item.id === playerId);
+      const skill = SKILLS.find((item) => item.key === skillKey);
+      if (!player || !skill) return;
+      const set = activeSet();
+      const rotation = set.rotation;
+      const counts = set.stats[player.id] || (set.stats[player.id] = {});
+      const delta = state.correctionMode ? -1 : 1;
+      if (delta < 0 && !counts[skill.key]) return showNotice(`${player.name}: il contatore è già a zero.`);
+      const scoreSide = skill.impact > 0 ? 'home' : 'away';
+      const scoreField = scoreSide === 'home' ? 'homeScore' : 'awayScore';
+      if (delta < 0 && skill.impact && set[scoreField] === 0) return showNotice('La correzione non è possibile: il punteggio è già a zero.');
+      saveUndo();
+      counts[skill.key] = (counts[skill.key] || 0) + delta;
+      set.rotationStats[rotation].stats[skill.key] = Math.max(0, (set.rotationStats[rotation].stats[skill.key] || 0) + delta);
+      if (skill.impact) {
+        if (delta > 0) addPoint(scoreSide);
+        else {
+          set[scoreField] -= 1;
+          const pointKey = scoreSide === 'home' ? 'pointsFor' : 'pointsAgainst';
+          set.rotationStats[rotation][pointKey] = Math.max(0, set.rotationStats[rotation][pointKey] - 1);
+        }
+        state.bump = scoreSide;
+      }
+      state.flash = `${player.id}:${skill.key}`;
+      addEvent('skill', `${delta < 0 ? 'Correzione · ' : ''}${skill.group} · ${skill.label} · #${player.number} ${player.name}`);
+      clearNotice();
+      render();
+    }
+    function showNotice(message) { const notice = $('#notice'); notice.textContent = message; notice.hidden = false; }
+    function clearNotice() { $('#notice').hidden = true; }
+    function setWon(set, number) {
+      const target = number === 5 ? 15 : 25;
+      return Math.max(set.homeScore, set.awayScore) >= target && Math.abs(set.homeScore - set.awayScore) >= 2;
+    }
+    function setsWon(side) {
+      return Object.entries(state.sets).filter(([number, set]) => setWon(set, Number(number)) && set[side === 'home' ? 'homeScore' : 'awayScore'] > set[side === 'home' ? 'awayScore' : 'homeScore']).length;
+    }
+
+    /* ── Render ── */
+    function hydrateIcons() {
+      document.querySelectorAll('[data-icon]').forEach((element) => {
+        const svg = icon(element.dataset.icon, element.classList.contains('score-control') ? 24 : 20);
+        if (element.children.length === 0 && element.tagName === 'SPAN') element.innerHTML = svg;
+        else element.insertAdjacentHTML('afterbegin', svg);
+      });
+      $('#brandMark').innerHTML = icon('ball', 25);
+    }
+    function buildMatrixHead() {
+      const groupRow = GROUPS.map((group) => {
+        const span = SKILLS.filter((skill) => skill.group === group.id).length;
+        return `<th class="group-head group-start" colspan="${span}"><span class="group-title">${icon(group.icon, 22)}${group.id}</span></th>`;
+      }).join('');
+      const subRow = GROUPS.map((group) => SKILLS.filter((skill) => skill.group === group.id).map((skill, index) => `<th class="${index === 0 ? 'group-start' : ''}">${skill.short}</th>`).join('')).join('');
+      $('#matrixHead').innerHTML = `<tr class="group-head"><th class="corner" rowspan="2">GIOCATRICE</th>${groupRow}</tr><tr class="sub-head">${subRow}</tr>`;
+      $('#legend').innerHTML = LEGEND.map(([name, tone, label]) => `<span><i class="tone-${tone}">${icon(name, 15)}</i>${label}</span>`).join('');
+    }
+    function renderSetPicker() {
+      document.querySelectorAll('[data-action="set"]').forEach((button) => {
+        const value = button.dataset.set === 'total' ? 'total' : Number(button.dataset.set);
+        button.classList.toggle('active', value === state.activeSet);
+        if (value !== 'total') {
+          const set = state.sets[value];
+          const result = set.homeScore + set.awayScore > 0 ? `${set.homeScore}-${set.awayScore}` : '';
+          button.innerHTML = `Set ${value}${result ? `<small>${result}</small>` : ''}`;
+        }
+      });
+    }
+    function renderScoreboard() {
+      const display = scoreForDisplay();
+      const set = activeSet();
+      const readOnly = isReadOnly();
+      const setNumber = readOnly ? state.lastActiveSet : state.activeSet;
+      $('#scoreHomeLabel').textContent = state.homeTeam;
+      $('#scoreAwayLabel').textContent = state.awayTeam;
+      $('#scoreHome').textContent = display.home;
+      $('#scoreAway').textContent = display.away;
+      ['home', 'away'].forEach((side) => {
+        const element = $(side === 'home' ? '#scoreHome' : '#scoreAway');
+        element.classList.remove('bump');
+        if (state.bump === side) { void element.offsetWidth; element.classList.add('bump'); }
+      });
+      state.bump = null;
+      $('#setLabel').textContent = readOnly ? 'SET TOT.' : `SET ${setNumber}`;
+      const home = setsWon('home');
+      const away = setsWon('away');
+      $('#setsWon').dataset.sets = `${home}–${away}`;
+      $('#setsWon').innerHTML = `<b>${escapeHtml(state.homeTeam)} <strong>${home}</strong></b><i></i><b>${escapeHtml(state.awayTeam)} <strong>${away}</strong></b>`;
+      const completed = !readOnly && setWon(set, Number(setNumber));
+      const status = $('#setStatus');
+      status.className = completed || readOnly ? 'status-pill' : 'live-pill';
+      status.innerHTML = completed ? 'SET CONCLUSO' : readOnly ? 'RIEPILOGO' : '<i class="live-dot"></i> IN CORSO';
+      $('#serverName').textContent = set.server === 'home' ? state.homeTeam : state.awayTeam;
+      $('#autoRotate').checked = state.autoRotate;
+      $('#autoRotate').disabled = readOnly;
+      document.querySelectorAll('[data-action="score"]').forEach((button) => {
+        const delta = Number(button.dataset.delta || 1);
+        button.disabled = readOnly || (delta < 0 && set[button.dataset.side === 'home' ? 'homeScore' : 'awayScore'] === 0);
+      });
+      $('#rotationRail').innerHTML = ROTATIONS.map((rotation) => `<button type="button" data-action="rotation" data-rotation="${rotation}" class="${rotation === set.rotation ? 'active' : ''}" ${readOnly ? 'disabled' : ''}>${rotation}</button>`).join('') +
+        `<button type="button" class="rotate-button" data-action="next-rotation" aria-label="Avanza rotazione" ${readOnly ? 'disabled' : ''}>${icon('rotation')}</button>`;
+      $('#teamScope').textContent = readOnly ? 'TOTALE PARTITA' : `SET ${setNumber}`;
+      $('#rotationScope').textContent = readOnly ? 'TOTALE PARTITA' : `SET ${setNumber}`;
+      $('#matchSubtitle').textContent = `${state.homeTeam} vs ${state.awayTeam}${state.competition ? ` · ${state.competition}` : ''}`;
+    }
+    function playerRow(player, bench, readOnly) {
+      const counts = statsFor(player.id);
+      const derived = formulas(counts);
+      const cells = GROUPS.map((group) => SKILLS.filter((skill) => skill.group === group.id).map((skill, index) => {
+        const count = counts[skill.key] || 0;
+        const disabled = readOnly || (state.correctionMode && count === 0);
+        const verb = state.correctionMode ? 'Correggi' : 'Registra';
+        const flash = state.flash === `${player.id}:${skill.key}` ? ' flash' : '';
+        const label = `${verb}: ${skill.group} ${skill.label} · #${player.number} ${player.name}${count ? ` (${count})` : ''}`;
+        return `<td class="cell-td ${index === 0 ? 'group-start' : ''}"><button type="button" class="cell tone-${skill.tone}${flash}" data-action="skill" data-player="${player.id}" data-skill="${skill.key}" aria-label="${escapeHtml(label)}" title="${escapeHtml(`${skill.group} · ${skill.label}`)}" ${disabled ? 'disabled' : ''}>${icon(skill.icon, 22)}${count ? `<span class="cell-count">${count}</span>` : ''}</button></td>`;
+      }).join('')).join('');
+      return `<tr class="player-tr ${bench ? 'bench-row' : ''}"><th class="player-cell" scope="row"><div class="pc"><span class="jersey">${player.number}</span><span class="pc-main"><span class="pc-name">${escapeHtml(player.name)}</span><span class="pc-meta"><span class="role-badge role-${player.role.toLowerCase()}" title="${ROLE_NAMES[player.role]}">${player.role}</span><span class="pc-stats"><b>${derived.points}</b> PT · <b>${derived.errors}</b> ERR</span></span></span></div></th>${cells}</tr>`;
+    }
+    function renderMatrix() {
+      const set = activeSet();
+      const readOnly = isReadOnly();
+      const court = players.filter((player) => set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
+      const bench = players.filter((player) => !set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
+      const span = 1 + SKILLS.length;
+      const label = (text) => `<tr class="label-row"><td colspan="${span}"><span>${text}</span></td></tr>`;
+      $('#matrixBody').innerHTML = label(`IN CAMPO · ${court.length}/6`) + court.map((player) => playerRow(player, false, readOnly)).join('') +
+        (bench.length ? label(`PANCHINA · ${bench.length}`) + bench.map((player) => playerRow(player, true, readOnly)).join('') : '');
+      state.flash = null;
+      $('#matrixHeading').textContent = `Giocatrici · ${players.length}`;
+      $('#matrixWrap').classList.toggle('correcting', state.correctionMode && !readOnly);
+      document.querySelectorAll('[data-action="mode"]').forEach((button) => {
+        const pressed = (button.dataset.mode === 'fix') === state.correctionMode;
+        button.setAttribute('aria-pressed', String(pressed));
+        button.disabled = readOnly;
+      });
+      const last = allEvents()[0];
+      const box = $('#lastAction');
+      box.className = `last-action ${last ? '' : 'empty'} ${last && last.description.startsWith('Correzione') ? 'fix' : ''}`;
+      box.innerHTML = readOnly ? '<span class="text">Totale partita in sola lettura: scegli un set per registrare.</span>'
+        : last ? `<span class="tag">ULTIMA AZIONE</span><span class="text">${escapeHtml(last.description)}</span><span class="at">${escapeHtml(last.score)} · ${escapeHtml(last.time)}</span>`
+        : '<span class="text">Nessuna azione registrata.</span>';
+      document.querySelectorAll('[data-action="undo"]').forEach((button) => { button.disabled = readOnly || undoStack.length === 0; });
+      const total = totalStats();
+      const team = formulas(total);
+      $('#teamStats').innerHTML = [
+        ['Battuta eff.', team.serveEfficiency], ['Ricezione +', team.receivePositive], ['Attacco kill', team.attackKill],
+        ['Muro punto', total.b_pto], ['Punti vinti', team.points], ['Errori diretti', team.errors],
+      ].map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('');
+    }
+    function eventRow(event, full = false) {
+      return `<li>${full ? `<span class="history-set">S${event.setNumber}</span>` : ''}<time>${escapeHtml(event.time)}</time><span class="event-marker ${event.kind}"></span><span class="event-description">${escapeHtml(event.description)}</span>${full ? `<span class="history-rotation">${event.rotation}</span>` : ''}<strong class="event-score">${escapeHtml(event.score)}</strong></li>`;
+    }
+    function renderEvents() {
+      const events = allEvents();
+      $('#recentEvents').innerHTML = events.length ? events.slice(0, 5).map((event) => eventRow(event)).join('') : '<li class="empty-state">Gli eventi registrati appariranno qui.</li>';
+      $('#historyEvents').innerHTML = events.length ? events.map((event) => eventRow(event, true)).join('') : '<li class="empty-state"><h2>Nessun evento registrato</h2><p>Segna un punto o un fondamentale: la cronologia apparirà qui.</p></li>';
+      $('#historyHeading').textContent = `${events.length} eventi`;
+      $('#navEventCount').textContent = events.length;
+      $('#navEventCount').hidden = events.length === 0;
+    }
+    function aggregateRotations() {
+      return ROTATIONS.map((rotation) => {
+        const result = { rotation, pointsFor: 0, pointsAgainst: 0, stats: emptyStats() };
+        visibleSets().forEach((set) => {
+          const row = set.rotationStats[rotation];
+          result.pointsFor += row.pointsFor;
+          result.pointsAgainst += row.pointsAgainst;
+          Object.entries(row.stats).forEach(([key, value]) => { result.stats[key] = (result.stats[key] || 0) + value; });
+        });
+        result.differential = result.pointsFor - result.pointsAgainst;
+        return result;
+      });
+    }
+    function renderOtherViews() {
+      $('#rosterHeading').textContent = `${players.length} giocatrici`;
+      $('#rosterRows').innerHTML = players.slice().sort((a, b) => a.number - b.number).map((player) => {
+        const derived = formulas(statsFor(player.id, Object.values(state.sets)));
+        return `<tr><td>#${player.number}</td><td>${escapeHtml(player.name)}</td><td>${ROLE_NAMES[player.role]}</td><td>${derived.points}</td><td>${derived.errors}</td><td class="${derived.plusMinus >= 0 ? 'stat-positive' : 'stat-negative'}">${derived.plusMinus > 0 ? '+' : ''}${derived.plusMinus}</td></tr>`;
+      }).join('');
+      const rows = aggregateRotations();
+      const eligible = rows.filter((row) => row.pointsFor + row.pointsAgainst > 0 || Object.values(row.stats).some((value) => value > 0));
+      const top = eligible.slice().sort((a, b) => b.differential - a.differential)[0];
+      const low = eligible.slice().sort((a, b) => a.differential - b.differential)[0];
+      const current = activeSet().rotation;
+      $('#rotationSummary').innerHTML = [
+        ['PIÙ PRODUTTIVA', top?.rotation || '—', top ? `Saldo ${top.differential > 0 ? '+' : ''}${top.differential}` : 'Ancora nessun dato', ''],
+        ['PIÙ CRITICA', low?.rotation || '—', low ? `Saldo ${low.differential}` : 'Ancora nessun dato', ''],
+        ['ROT. ATTUALE', current, isReadOnly() ? 'Totale partita' : `Set ${state.activeSet}`, 'current'],
+      ].map(([label, value, caption, cls]) => `<div class="rotation-callout ${cls}"><span>${label}</span><strong>${value}</strong><small>${caption}</small></div>`).join('');
+      $('#rotationRows').innerHTML = rows.map((row) => {
+        const derived = formulas(row.stats);
+        const s = row.stats;
+        return `<tr class="${row.rotation === current ? 'current-row' : ''}"><th>${row.rotation}${row.rotation === current ? '<span class="current-tag">ORA</span>' : ''}</th><td>${row.pointsFor}</td><td>${row.pointsAgainst}</td><td class="${row.differential > 0 ? 'stat-positive' : row.differential < 0 ? 'stat-negative' : ''}">${row.differential > 0 ? '+' : ''}${row.differential}</td><td>${(s.r_perf || 0) + (s.r_pos || 0) + (s.r_neg || 0) + (s.r_err || 0)}</td><td>${(s.a_pto || 0) + (s.a_pos || 0) + (s.a_mur || 0) + (s.a_err || 0)}</td><td>${derived.attackKill}</td><td>${s.s_ace || 0}</td><td>${s.b_pto || 0}</td></tr>`;
+      }).join('');
+    }
+    function render() {
+      document.querySelectorAll('[data-view]').forEach((button) => {
+        const active = button.dataset.view === state.activeView;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('.screen').forEach((screen) => { screen.hidden = screen.id !== `screen-${state.activeView}`; });
+      renderSetPicker();
+      renderScoreboard();
+      renderMatrix();
+      renderEvents();
+      renderOtherViews();
+    }
+
+    /* ── Esportazione e finestre ── */
+    function exportCsv() {
+      const headers = ['Numero', 'Giocatrice', 'Ruolo', 'PT+', 'ERR', '+/-', ...SKILLS.map((skill) => `${skill.group} ${skill.label}`)];
+      const rows = [headers, ...players.slice().sort((a, b) => a.number - b.number).map((player) => {
+        const counts = statsFor(player.id, Object.values(state.sets));
+        const derived = formulas(counts);
+        return [player.number, player.name, player.role, derived.points, derived.errors, derived.plusMinus, ...SKILLS.map((skill) => counts[skill.key] || 0)];
+      })];
+      const csv = '﻿' + rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `VolleyScout_demo2_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function openMatchDialog() {
+      const form = $('#matchForm');
+      form.elements.home.value = state.homeTeam;
+      form.elements.away.value = state.awayTeam;
+      form.elements.competition.value = state.competition;
+      $('#matchDialog').showModal();
+    }
+    function openFormationDialog() {
+      const set = activeSet();
+      $('#formationPlayers').innerHTML = players.map((player) => `<label class="dialog-player"><input type="checkbox" name="starter" value="${player.id}" ${set.currentCourt.includes(player.id) ? 'checked' : ''}><span class="jersey">${player.number}</span><span class="player-name">${escapeHtml(player.name)}</span><span class="role-badge role-${player.role.toLowerCase()}">${player.role}</span></label>`).join('');
+      $('#formationForm').elements.rotation.innerHTML = ROTATIONS.map((rotation) => `<option value="${rotation}" ${rotation === set.rotation ? 'selected' : ''}>${rotation}</option>`).join('');
+      $('#formationError').hidden = true;
+      $('#formationDialog').showModal();
+    }
+    function openSubstitutionDialog() {
+      const set = activeSet();
+      const outgoing = players.filter((player) => set.currentCourt.includes(player.id));
+      const incoming = players.filter((player) => !set.currentCourt.includes(player.id));
+      const option = (player) => `<option value="${player.id}">#${player.number} ${escapeHtml(player.name)} · ${player.role}</option>`;
+      $('#substitutionForm').elements.outgoing.innerHTML = outgoing.map(option).join('');
+      $('#substitutionForm').elements.incoming.innerHTML = incoming.map(option).join('');
+      const blocked = outgoing.length === 0 || incoming.length === 0;
+      $('#substitutionError').hidden = !blocked;
+      $('#substitutionError').textContent = blocked ? 'Servono almeno una giocatrice in campo e una in panchina.' : '';
+      $('#substitutionDialog').showModal();
+    }
+
+    /* ── Eventi ── */
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.view) { state.activeView = button.dataset.view; render(); return; }
+      const action = button.dataset.action;
+      if (!action) return;
+      if (action === 'skill') recordSkill(button.dataset.player, button.dataset.skill);
+      else if (action === 'score') score(button.dataset.side, Number(button.dataset.delta || 1));
+      else if (action === 'mode') { state.correctionMode = button.dataset.mode === 'fix'; render(); }
+      else if (action === 'set') {
+        state.activeSet = button.dataset.set === 'total' ? 'total' : Number(button.dataset.set);
+        if (state.activeSet !== 'total') state.lastActiveSet = state.activeSet;
+        clearNotice();
+        render();
+      } else if (action === 'undo') {
+        const previous = undoStack.pop();
+        if (previous) {
+          state.sets[previous.setId] = previous.snapshot;
+          state.activeSet = previous.setId;
+          clearNotice();
+          render();
+        }
+      } else if (action === 'rotation' || action === 'next-rotation') {
+        if (isReadOnly()) return showNotice('Seleziona un set per modificare la rotazione.');
+        saveUndo();
+        const set = activeSet();
+        set.rotation = action === 'rotation' ? button.dataset.rotation : ROTATIONS[(ROTATIONS.indexOf(set.rotation) + 1) % ROTATIONS.length];
+        addEvent('rotation', `Rotazione impostata su ${set.rotation}`);
+        render();
+      } else if (action === 'edit-match') openMatchDialog();
+      else if (action === 'formation') { if (isReadOnly()) return showNotice('Seleziona un set per modificare la formazione.'); openFormationDialog(); }
+      else if (action === 'substitution') { if (isReadOnly()) return showNotice('Seleziona un set per registrare un cambio.'); openSubstitutionDialog(); }
+      else if (action === 'export') exportCsv();
+      else if (action === 'reset-demo') { if (confirm('Ripristinare i dati iniziali della demo?')) location.reload(); }
+      else if (action === 'close-dialog') button.closest('dialog').close();
+    });
+    $('#autoRotate').addEventListener('change', (event) => { state.autoRotate = event.target.checked; });
+    $('#matchForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      state.homeTeam = form.elements.home.value.trim() || state.homeTeam;
+      state.awayTeam = form.elements.away.value.trim() || state.awayTeam;
+      state.competition = form.elements.competition.value.trim();
+      $('#matchDialog').close();
+      render();
+    });
+    $('#formationForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const selected = [...event.currentTarget.querySelectorAll('[name="starter"]:checked')].map((input) => input.value);
+      if (selected.length !== 6) { $('#formationError').hidden = false; return; }
+      saveUndo();
+      const set = activeSet();
+      set.currentCourt = selected;
+      set.rotation = event.currentTarget.elements.rotation.value;
+      players.forEach((player) => { player.onCourt = selected.includes(player.id); });
+      addEvent('rotation', 'Formazione dimostrativa aggiornata');
+      $('#formationDialog').close();
+      render();
+    });
+    $('#substitutionForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const set = activeSet();
+      const outId = form.elements.outgoing.value;
+      const inId = form.elements.incoming.value;
+      const out = players.find((player) => player.id === outId);
+      const incoming = players.find((player) => player.id === inId);
+      const fail = (message) => { $('#substitutionError').textContent = message; $('#substitutionError').hidden = false; };
+      if (!out || !incoming || !set.currentCourt.includes(outId) || set.currentCourt.includes(inId)) return fail('Seleziona una giocatrice in campo e una in panchina.');
+      if (set.substitutions >= 6 && out.role !== 'L' && incoming.role !== 'L') return fail('Limite dimostrativo di sei cambi regolari raggiunto.');
+      saveUndo();
+      set.currentCourt = set.currentCourt.map((id) => id === outId ? inId : id);
+      set.substitutions += out.role === 'L' || incoming.role === 'L' ? 0 : 1;
+      players.forEach((player) => { player.onCourt = set.currentCourt.includes(player.id); });
+      addEvent('substitution', `Cambio · #${out.number} ${out.name} / #${incoming.number} ${incoming.name}`);
+      $('#substitutionDialog').close();
+      render();
+    });
+
+    hydrateIcons();
+    buildMatrixHead();
+    render();
+  </script>
+</body>
+</html>
