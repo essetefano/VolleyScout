@@ -914,21 +914,36 @@ function App() {
     try {
       const { strToU8, zipSync } = await import('fflate')
       const columns = [
-        'Numero', 'Giocatrice', 'Ruolo', 'S Ace', 'S Pos', 'S Neu', 'S Err',
-        'R Perf', 'R Pos', 'R Neg', 'R Err', 'A Punto', 'A Pos', 'A Mur', 'A Err',
-        'B Punto', 'B Tocco', 'B Err', 'D Pos', 'D Err', 'PT+', 'ERR', '+/-',
-        'Battuta Tot', 'Battuta Eff%', 'Ricezione Tot', 'Ricezione %Pos', 'Ricezione %Perf',
-        'Attacco Tot', 'Kill%', 'Att Eff%', 'Muro Tot', 'Difesa Tot', 'Difesa %Pos',
+        'N°', 'Giocatrice', 'Ruolo', 'Punti Vinti', 'Errori Diretti', 'Saldo +/-',
+        'Battuta # (Ace)', 'Battuta +', 'Battuta !', 'Battuta = (Err)', 'Battuta Tot', 'Battuta Eff%',
+        'Ricez # (Perf)', 'Ricez +', 'Ricez -', 'Ricez = (Err)', 'Ricez Tot', 'Ricez Pos%', 'Ricez Perf%',
+        'Attacco # (Pto)', 'Attacco +', 'Attacco / (Mur)', 'Attacco = (Err)', 'Attacco Tot', 'Attacco Pto%', 'Attacco Eff%',
+        'Muro # (Pto)', 'Muro +', 'Muro = (Err)', 'Muro Tot',
+        'Difesa +', 'Difesa = (Err)', 'Difesa Tot', 'Difesa Pos%',
       ]
+      // Stesso ordine del foglio Excel originale: PT/ERR/saldo, poi ogni fondamentale con contatori, totale e percentuali.
+      const exportPercent = (value: number | null) => value === null ? '-' : `${value}%`
+      const exportRow = (counts: SkillCounts, label: [string | number, string, string]) => {
+        const d = formulas(counts)
+        return [
+          ...label, d.pointsWon, d.errors, d.plusMinus,
+          counts.s_ace, counts.s_pos, counts.s_neu, counts.s_err, d.serveTotal, exportPercent(d.serveEfficiency),
+          counts.r_perf, counts.r_pos, counts.r_neg, counts.r_err, d.receiveTotal, exportPercent(d.receivePositive), exportPercent(d.receivePerfect),
+          counts.a_pto, counts.a_pos, counts.a_mur, counts.a_err, d.attackTotal, exportPercent(d.attackKill), exportPercent(d.attackEfficiency),
+          counts.b_pto, counts.b_pos, counts.b_err, d.blockTotal,
+          counts.d_pos, counts.d_err, d.defenseTotal, exportPercent(d.defensePositive),
+        ]
+      }
       const sheets: { name: string; rows: (string | number)[][]; headerRow: number }[] = []
 
       for (const sheet of ['total', 1, 2, 3, 4, 5] as SheetId[]) {
         const stats = aggregateStats(state, sheet)
+        const matchLine = `Partita: ${state.matchInfo.homeTeam} vs ${state.matchInfo.awayTeam}`
         const rows: (string | number)[][] = [
-          ['VolleyScout', `${state.matchInfo.homeTeam} vs ${state.matchInfo.awayTeam}`],
-          ['Competizione', state.matchInfo.competition],
-          ['Foglio', sheet === 'total' ? 'Totale partita' : `Set ${sheet}`],
-          ['Punteggio', sheet === 'total' ? '' : `${state.sets[sheet].homeScore}-${state.sets[sheet].awayScore}`],
+          [`SCOUT PALLAVOLISTICO - ${sheet === 'total' ? 'TOTALE PARTITA' : `SET ${sheet}`}`],
+          sheet === 'total'
+            ? [matchLine, '', `Competizione: ${state.matchInfo.competition}`]
+            : [matchLine, '', `Competizione: ${state.matchInfo.competition}`, '', `Punteggio: ${state.sets[sheet].homeScore}-${state.sets[sheet].awayScore}`],
           [],
           columns,
         ]
@@ -936,28 +951,10 @@ function App() {
         for (const player of state.players.slice().sort((a, b) => a.number - b.number)) {
           const counts = stats[player.id] ?? emptyStats()
           for (const key of SKILL_KEYS) teamTotals[key] += counts[key]
-          const derived = formulas(counts)
-          rows.push([
-            player.number, player.name, player.role,
-            ...SKILL_KEYS.map((key) => counts[key]),
-            derived.pointsWon, derived.errors, derived.plusMinus,
-            derived.serveTotal, percent(derived.serveEfficiency),
-            derived.receiveTotal, percent(derived.receivePositive), percent(derived.receivePerfect),
-            derived.attackTotal, percent(derived.attackKill), percent(derived.attackEfficiency),
-            derived.blockTotal, derived.defenseTotal, percent(derived.defensePositive),
-          ])
+          rows.push(exportRow(counts, [player.number, player.name, player.role]))
         }
-        const totals = formulas(teamTotals)
-        rows.push([
-          '', 'TOTALE SQUADRA', '',
-          ...SKILL_KEYS.map((key) => teamTotals[key]),
-          totals.pointsWon, totals.errors, totals.plusMinus,
-          totals.serveTotal, percent(totals.serveEfficiency),
-          totals.receiveTotal, percent(totals.receivePositive), percent(totals.receivePerfect),
-          totals.attackTotal, percent(totals.attackKill), percent(totals.attackEfficiency),
-          totals.blockTotal, totals.defenseTotal, percent(totals.defensePositive),
-        ])
-        sheets.push({ name: sheet === 'total' ? 'Totale partita' : `Set ${sheet}`, rows, headerRow: 6 })
+        rows.push(exportRow(teamTotals, ['TOT', 'TOTALE SQUADRA', '-']))
+        sheets.push({ name: sheet === 'total' ? 'Totale partita' : `Set ${sheet}`, rows, headerRow: 4 })
       }
 
       const rotationRows: (string | number)[][] = [['Ambito', 'Rotazione', 'Punti fatti', 'Punti subiti', 'Saldo', ...SKILL_KEYS]]

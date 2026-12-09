@@ -428,7 +428,7 @@
 <body>
   <header class="app-header">
     <div class="brand"><span class="brand-mark">V</span><span>VolleyScout</span></div>
-    <div class="header-match"><strong id="headerHome">Aurora Volley</strong><span>vs</span><strong id="headerAway">Riviera Team</strong><small id="headerCompetition">Semifinale · Under 18</small></div>
+    <div class="header-match"><strong id="headerHome">ROSA Volley</strong><span>vs</span><strong id="headerAway">Avversari</strong><small id="headerCompetition">Campionato</small></div>
     <div class="header-actions">
       <button class="header-action" type="button" data-action="edit-match" aria-label="Dati partita"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Dati partita</span></button>
       <button class="header-action" type="button" data-action="export" aria-label="Esporta CSV"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Esporta CSV</span></button>
@@ -451,7 +451,7 @@
 
       <section class="screen" id="screen-match">
         <div class="page-heading">
-          <div><h1>Partita in corso</h1><p class="page-subtitle" id="matchSubtitle">Semifinale · Under 18</p></div>
+          <div><h1>Partita in corso</h1><p class="page-subtitle" id="matchSubtitle">Campionato</p></div>
           <div class="set-picker" aria-label="Seleziona set">
             <button type="button" data-action="set" data-set="total">Totale</button>
             <button type="button" class="active" data-action="set" data-set="1">Set 1</button>
@@ -463,25 +463,25 @@
         </div>
 
         <section class="scoreboard panel" aria-label="Punteggio e rotazione">
-          <div class="scoreboard-heading"><h2><strong id="scoreHomeName">Aurora Volley</strong> <span>vs</span> <strong id="scoreAwayName">Riviera Team</strong></h2><span class="live-pill" id="setStatus"><i class="live-dot"></i> IN CORSO</span></div>
+          <div class="scoreboard-heading"><h2><strong id="scoreHomeName">ROSA Volley</strong> <span>vs</span> <strong id="scoreAwayName">Avversari</strong></h2><span class="live-pill" id="setStatus"><i class="live-dot"></i> IN CORSO</span></div>
           <div class="score-core">
             <div class="team-score">
-              <span class="score-team-name" id="scoreHomeLabel">Aurora Volley</span><strong class="score-value" id="scoreHome">18</strong>
+              <span class="score-team-name" id="scoreHomeLabel">ROSA Volley</span><strong class="score-value" id="scoreHome">18</strong>
               <div class="score-actions"><button class="score-control" type="button" data-action="score" data-side="home" data-delta="-1" aria-label="Togli un punto alla squadra di casa"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="score-control primary" type="button" data-action="score" data-side="home" aria-label="Aggiungi un punto alla squadra di casa"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
             </div>
             <div class="score-middle"><span class="score-separator">:</span><span id="setLabel">SET 1</span><div class="sets-won" id="setsWon"></div></div>
             <div class="team-score">
-              <span class="score-team-name" id="scoreAwayLabel">Riviera Team</span><strong class="score-value" id="scoreAway">16</strong>
+              <span class="score-team-name" id="scoreAwayLabel">Avversari</span><strong class="score-value" id="scoreAway">16</strong>
               <div class="score-actions"><button class="score-control" type="button" data-action="score" data-side="away" data-delta="-1" aria-label="Togli un punto alla squadra ospite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="score-control primary" type="button" data-action="score" data-side="away" aria-label="Aggiungi un punto alla squadra ospite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
             </div>
           </div>
           <div class="serve-strip">
-            <div class="serve-info"><i class="live-dot"></i><span><small>AL SERVIZIO</small><strong id="serverName">Aurora Volley</strong></span></div>
+            <div class="serve-info"><i class="live-dot"></i><span><small>AL SERVIZIO</small><strong id="serverName">ROSA Volley</strong></span></div>
             <div class="rotation-info"><small>ROT. PALLEGGIATRICE</small><strong id="rotationName">P6</strong></div>
             <div class="rotation-rail" id="rotationRail" aria-label="Imposta rotazione"></div>
           </div>
           <p class="inline-notice" id="notice" role="status" hidden></p>
-          <div class="scoreboard-foot"><span id="firstServer">Primo servizio: Aurora Volley</span><label class="auto-rotate"><input type="checkbox" id="autoRotate" checked> Rotazione automatica</label><button class="text-button undo-button" type="button" data-action="undo" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg>Annulla ultima azione</button></div>
+          <div class="scoreboard-foot"><span id="firstServer">Primo servizio: ROSA Volley</span><label class="auto-rotate"><input type="checkbox" id="autoRotate" checked> Rotazione automatica</label><button class="text-button undo-button" type="button" data-action="undo" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg>Annulla ultima azione</button></div>
         </section>
 
         <div class="live-workspace">
@@ -579,30 +579,34 @@
       rotation: 'M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3',
     };
     const players = [
-      { id: 'g1', number: 3, name: 'Giulia Riva', role: 'P', onCourt: true },
-      { id: 'g2', number: 5, name: 'Arianna Conti', role: 'S', onCourt: true },
-      { id: 'g3', number: 7, name: 'Paola Moretti', role: 'O', onCourt: true },
-      { id: 'g4', number: 9, name: 'Martina Galli', role: 'C', onCourt: true },
-      { id: 'g5', number: 12, name: 'Elisa Neri', role: 'C', onCourt: true },
-      { id: 'g6', number: 14, name: 'Federica Sala', role: 'S', onCourt: true },
-      { id: 'g7', number: 2, name: 'Marta Valli', role: 'L', onCourt: false },
-      { id: 'g8', number: 8, name: 'Sofia Bassi', role: 'S', onCourt: false },
+      { id: 'g1', number: 1, name: 'Giulia', role: 'L', onCourt: false },
+      { id: 'g2', number: 2, name: 'Gesi', role: 'O', onCourt: true },
+      { id: 'g3', number: 5, name: 'Federica', role: 'C', onCourt: true },
+      { id: 'g4', number: 6, name: 'Irene', role: 'O', onCourt: false },
+      { id: 'g5', number: 7, name: 'Martina', role: 'S', onCourt: true },
+      { id: 'g6', number: 9, name: 'Giorgia', role: 'S', onCourt: true },
+      { id: 'g7', number: 12, name: 'Marta', role: 'S', onCourt: false },
+      { id: 'g8', number: 15, name: 'Beatrice', role: 'P', onCourt: true },
+      { id: 'g9', number: 17, name: 'Elisa', role: 'C', onCourt: true },
+      { id: 'g10', number: 19, name: 'Keisj', role: 'L', onCourt: false },
+      { id: 'g11', number: 21, name: 'Benedetta', role: 'C', onCourt: false },
+      { id: 'g12', number: 24, name: 'Giulia P', role: 'P', onCourt: false },
     ];
     const initialStats = {
-      g1: { s_ace: 1, s_pos: 2, s_neu: 1, s_err: 1, r_perf: 1, r_pos: 2, a_pto: 1, b_pto: 1 },
-      g2: { s_pos: 1, r_perf: 2, r_pos: 3, r_neg: 1, a_pto: 2, a_pos: 2, a_err: 1 },
-      g3: { s_ace: 1, s_err: 1, a_pto: 5, a_pos: 3, a_mur: 1, a_err: 1 },
-      g4: { r_pos: 1, a_pto: 1, b_pto: 2, b_pos: 1 },
-      g5: { r_perf: 1, r_neg: 1, a_pto: 2, a_pos: 1, b_pto: 1 },
+      g8: { s_ace: 1, s_pos: 2, s_neu: 1, s_err: 1, r_perf: 1, r_pos: 2, a_pto: 1, b_pto: 1 },
+      g5: { s_pos: 1, r_perf: 2, r_pos: 3, r_neg: 1, a_pto: 2, a_pos: 2, a_err: 1 },
+      g2: { s_ace: 1, s_err: 1, a_pto: 5, a_pos: 3, a_mur: 1, a_err: 1 },
+      g3: { r_pos: 1, a_pto: 1, b_pto: 2, b_pos: 1 },
+      g9: { r_perf: 1, r_neg: 1, a_pto: 2, a_pos: 1, b_pto: 1 },
       g6: { s_pos: 2, r_perf: 1, r_pos: 2, d_pos: 2, d_err: 1, a_pto: 2 },
-      g7: { r_perf: 2, r_pos: 1, d_pos: 4, d_err: 1 },
-      g8: {},
+      g1: { r_perf: 2, r_pos: 1, d_pos: 4, d_err: 1 },
+      g10: { r_pos: 1, d_pos: 2 },
     };
     const demoEvents = [
-      { id: 'e4', time: '15:42', kind: 'skill', description: 'Attacco punto · #7 Paola Moretti', score: '18-16', rotation: 'P6' },
-      { id: 'e3', time: '15:41', kind: 'skill', description: 'Ricezione positiva · #14 Federica Sala', score: '17-16', rotation: 'P6' },
-      { id: 'e2', time: '15:39', kind: 'score', description: 'Riviera Team +1 punto', score: '17-16', rotation: 'P6' },
-      { id: 'e1', time: '15:38', kind: 'skill', description: 'Muro punto · #9 Martina Galli', score: '17-15', rotation: 'P6' },
+      { id: 'e4', time: '15:42', kind: 'skill', description: 'Attacco punto · #2 Gesi', score: '18-16', rotation: 'P6' },
+      { id: 'e3', time: '15:41', kind: 'skill', description: 'Ricezione positiva · #7 Martina', score: '17-16', rotation: 'P6' },
+      { id: 'e2', time: '15:39', kind: 'score', description: 'Avversari +1 punto', score: '17-16', rotation: 'P6' },
+      { id: 'e1', time: '15:38', kind: 'skill', description: 'Muro punto · #5 Federica', score: '17-15', rotation: 'P6' },
     ];
     function makeSet(homeScore = 0, awayScore = 0, rotation = 'P1', history = [], stats = {}) {
       return {
@@ -619,13 +623,13 @@
       row.pointsAgainst = againstPoints;
     });
     const state = {
-      homeTeam: 'Aurora Volley',
-      awayTeam: 'Riviera Team',
-      competition: 'Semifinale · Under 18',
+      homeTeam: 'ROSA Volley',
+      awayTeam: 'Avversari',
+      competition: 'Campionato',
       activeSet: 1,
       lastActiveSet: 1,
       activeView: 'match',
-      selectedPlayer: 'g3',
+      selectedPlayer: 'g2',
       correctionMode: false,
       autoRotate: true,
       sets: { 1: setOne, 2: makeSet(21, 19, 'P1', [], initialStats), 3: makeSet(), 4: makeSet(), 5: makeSet() },
@@ -669,6 +673,11 @@
         serveEfficiency: percent(sum('s_ace') - sum('s_err'), serves),
         receivePositive: percent(sum('r_perf', 'r_pos'), receptions),
         attackKill: percent(sum('a_pto'), attacks),
+        serveTotal: serves, receiveTotal: receptions, attackTotal: attacks,
+        blockTotal: sum('b_pto', 'b_pos', 'b_err'), defenseTotal: sum('d_pos', 'd_err'),
+        receivePerfect: percent(sum('r_perf'), receptions),
+        attackEff: percent(sum('a_pto') - sum('a_mur') - sum('a_err'), attacks),
+        defensePositive: percent(sum('d_pos'), sum('d_pos', 'd_err')),
       };
     }
     function addEvent(kind, description) {
@@ -904,17 +913,44 @@
       renderOtherViews();
     }
     function exportCsv() {
-      const headers = ['Numero', 'Giocatrice', 'Ruolo', 'PT+', 'ERR', '+/-', ...SKILLS.map((skill) => `${skill.group} ${skill.label}`)];
-      const rows = [headers, ...players.slice().sort((a, b) => a.number - b.number).map((player) => {
-        const counts = statsFor(player.id, Object.values(state.sets));
-        const derived = formulas(counts);
-        return [player.number, player.name, player.role, derived.points, derived.errors, derived.plusMinus, ...SKILLS.map((skill) => counts[skill.key] || 0)];
-      })];
-      const csv = '\uFEFF' + rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      // Stesso layout del foglio "Totale partita" dell'Excel originale (34 colonne, riga TOT finale).
+      const headers = [
+        'N°', 'Giocatrice', 'Ruolo', 'Punti Vinti', 'Errori Diretti', 'Saldo +/-',
+        'Battuta # (Ace)', 'Battuta +', 'Battuta !', 'Battuta = (Err)', 'Battuta Tot', 'Battuta Eff%',
+        'Ricez # (Perf)', 'Ricez +', 'Ricez -', 'Ricez = (Err)', 'Ricez Tot', 'Ricez Pos%', 'Ricez Perf%',
+        'Attacco # (Pto)', 'Attacco +', 'Attacco / (Mur)', 'Attacco = (Err)', 'Attacco Tot', 'Attacco Pto%', 'Attacco Eff%',
+        'Muro # (Pto)', 'Muro +', 'Muro = (Err)', 'Muro Tot',
+        'Difesa +', 'Difesa = (Err)', 'Difesa Tot', 'Difesa Pos%',
+      ];
+      const line = (label, counts) => {
+        const c = counts, d = formulas(counts);
+        return [
+          ...label, d.points, d.errors, d.plusMinus,
+          c.s_ace, c.s_pos, c.s_neu, c.s_err, d.serveTotal, d.serveEfficiency,
+          c.r_perf, c.r_pos, c.r_neg, c.r_err, d.receiveTotal, d.receivePositive, d.receivePerfect,
+          c.a_pto, c.a_pos, c.a_mur, c.a_err, d.attackTotal, d.attackKill, d.attackEff,
+          c.b_pto, c.b_pos, c.b_err, d.blockTotal,
+          c.d_pos, c.d_err, d.defenseTotal, d.defensePositive,
+        ].map((value) => value === '—' ? '-' : value);
+      };
+      const all = Object.values(state.sets);
+      const team = emptyStats();
+      const body = players.slice().sort((a, b) => a.number - b.number).map((player) => {
+        const counts = statsFor(player.id, all);
+        Object.keys(team).forEach((key) => { team[key] += counts[key] || 0; });
+        return line([player.number, player.name, player.role], counts);
+      });
+      const rows = [
+        ['SCOUT PALLAVOLISTICO - TOTALE PARTITA'],
+        [`Partita: ${state.homeTeam} vs ${state.awayTeam}`, '', `Competizione: ${state.competition}`],
+        [], headers, ...body, line(['TOT', 'TOTALE SQUADRA', '-'], team),
+      ];
+      const csv = '﻿' + rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const link = document.createElement('a');
+      const clean = (value) => value.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
       link.href = url;
-      link.download = `VolleyScout_demo_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `ScoutVolley_${clean(state.homeTeam)}_vs_${clean(state.awayTeam)}_${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }

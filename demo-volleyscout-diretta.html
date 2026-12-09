@@ -580,32 +580,36 @@
     const ROLE_NAMES = { P: 'Palleggiatrice', S: 'Schiacciatrice', C: 'Centrale', O: 'Opposto', L: 'Libero' };
 
     const players = [
-      { id: 'g1', number: 3, name: 'Giulia Riva', role: 'P', onCourt: true },
-      { id: 'g2', number: 5, name: 'Arianna Conti', role: 'S', onCourt: true },
-      { id: 'g3', number: 7, name: 'Paola Moretti', role: 'O', onCourt: true },
-      { id: 'g4', number: 9, name: 'Martina Galli', role: 'C', onCourt: true },
-      { id: 'g5', number: 12, name: 'Elisa Neri', role: 'C', onCourt: true },
-      { id: 'g6', number: 14, name: 'Federica Sala', role: 'S', onCourt: true },
-      { id: 'g7', number: 2, name: 'Marta Valli', role: 'L', onCourt: false },
-      { id: 'g8', number: 8, name: 'Sofia Bassi', role: 'S', onCourt: false },
+      { id: 'g1', number: 1, name: 'Giulia', role: 'L', onCourt: false },
+      { id: 'g2', number: 2, name: 'Gesi', role: 'O', onCourt: true },
+      { id: 'g3', number: 5, name: 'Federica', role: 'C', onCourt: true },
+      { id: 'g4', number: 6, name: 'Irene', role: 'O', onCourt: false },
+      { id: 'g5', number: 7, name: 'Martina', role: 'S', onCourt: true },
+      { id: 'g6', number: 9, name: 'Giorgia', role: 'S', onCourt: true },
+      { id: 'g7', number: 12, name: 'Marta', role: 'S', onCourt: false },
+      { id: 'g8', number: 15, name: 'Beatrice', role: 'P', onCourt: true },
+      { id: 'g9', number: 17, name: 'Elisa', role: 'C', onCourt: true },
+      { id: 'g10', number: 19, name: 'Keisj', role: 'L', onCourt: false },
+      { id: 'g11', number: 21, name: 'Benedetta', role: 'C', onCourt: false },
+      { id: 'g12', number: 24, name: 'Giulia P', role: 'P', onCourt: false },
     ];
     const initialStats = {
-      g1: { s_ace: 1, s_pos: 2, s_neu: 1, s_err: 1, r_perf: 1, r_pos: 2, a_pto: 1, b_pto: 1 },
-      g2: { s_pos: 1, r_perf: 2, r_pos: 3, r_neg: 1, a_pto: 2, a_pos: 2, a_err: 1 },
-      g3: { s_ace: 1, s_err: 1, a_pto: 5, a_pos: 3, a_mur: 1, a_err: 1 },
-      g4: { r_pos: 1, a_pto: 1, b_pto: 2, b_pos: 1 },
-      g5: { r_perf: 1, r_neg: 1, a_pto: 2, a_pos: 1, b_pto: 1 },
+      g8: { s_ace: 1, s_pos: 2, s_neu: 1, s_err: 1, r_perf: 1, r_pos: 2, a_pto: 1, b_pto: 1 },
+      g5: { s_pos: 1, r_perf: 2, r_pos: 3, r_neg: 1, a_pto: 2, a_pos: 2, a_err: 1 },
+      g2: { s_ace: 1, s_err: 1, a_pto: 5, a_pos: 3, a_mur: 1, a_err: 1 },
+      g3: { r_pos: 1, a_pto: 1, b_pto: 2, b_pos: 1 },
+      g9: { r_perf: 1, r_neg: 1, a_pto: 2, a_pos: 1, b_pto: 1 },
       g6: { s_pos: 2, r_perf: 1, r_pos: 2, d_pos: 2, d_err: 1, a_pto: 2 },
-      g7: { r_perf: 2, r_pos: 1, d_pos: 4, d_err: 1 },
-      g8: {},
+      g1: { r_perf: 2, r_pos: 1, d_pos: 4, d_err: 1 },
+      g10: { r_pos: 1, d_pos: 2 },
     };
     // `seq` cresce a ogni evento: l'ordine cronologico non dipende dal formato dell'id.
     let eventSeq = 100;
     const demoEvents = [
-      { seq: 4, time: '15:42', kind: 'skill', description: 'Attacco · Punto · #7 Paola Moretti', score: '18-16', rotation: 'P6' },
-      { seq: 3, time: '15:41', kind: 'skill', description: 'Ricezione · Positiva · #14 Federica Sala', score: '17-16', rotation: 'P6' },
-      { seq: 2, time: '15:39', kind: 'score', description: 'Riviera Team +1 punto', score: '17-16', rotation: 'P6' },
-      { seq: 1, time: '15:38', kind: 'skill', description: 'Muro · Punto · #9 Martina Galli', score: '17-15', rotation: 'P6' },
+      { seq: 4, time: '15:42', kind: 'skill', description: 'Attacco · Punto · #2 Gesi', score: '18-16', rotation: 'P6' },
+      { seq: 3, time: '15:41', kind: 'skill', description: 'Ricezione · Positiva · #7 Martina', score: '17-16', rotation: 'P6' },
+      { seq: 2, time: '15:39', kind: 'score', description: 'Avversari +1 punto', score: '17-16', rotation: 'P6' },
+      { seq: 1, time: '15:38', kind: 'skill', description: 'Muro · Punto · #5 Federica', score: '17-15', rotation: 'P6' },
     ];
     function makeSet(homeScore = 0, awayScore = 0, rotation = 'P1', history = [], stats = {}) {
       return {
@@ -622,7 +626,7 @@
       row.pointsAgainst = againstPoints;
     });
     const state = {
-      homeTeam: 'Aurora Volley', awayTeam: 'Riviera Team', competition: 'Semifinale · Under 18',
+      homeTeam: 'ROSA Volley', awayTeam: 'Avversari', competition: 'Campionato',
       activeSet: 1, lastActiveSet: 1, activeView: 'match',
       correctionMode: false, autoRotate: true, flash: null, bump: null,
       sets: { 1: setOne, 2: makeSet(21, 19, 'P1', [], initialStats), 3: makeSet(), 4: makeSet(), 5: makeSet() },
@@ -663,6 +667,11 @@
         serveEfficiency: percent(sum('s_ace') - sum('s_err'), serves),
         receivePositive: percent(sum('r_perf', 'r_pos'), receptions),
         attackKill: percent(sum('a_pto'), attacks),
+        serveTotal: serves, receiveTotal: receptions, attackTotal: attacks,
+        blockTotal: sum('b_pto', 'b_pos', 'b_err'), defenseTotal: sum('d_pos', 'd_err'),
+        receivePerfect: percent(sum('r_perf'), receptions),
+        attackEff: percent(sum('a_pto') - sum('a_mur') - sum('a_err'), attacks),
+        defensePositive: percent(sum('d_pos'), sum('d_pos', 'd_err')),
       };
     }
     function addEvent(kind, description) {
@@ -921,17 +930,44 @@
 
     /* ── Esportazione e finestre ── */
     function exportCsv() {
-      const headers = ['Numero', 'Giocatrice', 'Ruolo', 'PT+', 'ERR', '+/-', ...SKILLS.map((skill) => `${skill.group} ${skill.label}`)];
-      const rows = [headers, ...players.slice().sort((a, b) => a.number - b.number).map((player) => {
-        const counts = statsFor(player.id, Object.values(state.sets));
-        const derived = formulas(counts);
-        return [player.number, player.name, player.role, derived.points, derived.errors, derived.plusMinus, ...SKILLS.map((skill) => counts[skill.key] || 0)];
-      })];
+      // Stesso layout del foglio "Totale partita" dell'Excel originale (34 colonne, riga TOT finale).
+      const headers = [
+        'N°', 'Giocatrice', 'Ruolo', 'Punti Vinti', 'Errori Diretti', 'Saldo +/-',
+        'Battuta # (Ace)', 'Battuta +', 'Battuta !', 'Battuta = (Err)', 'Battuta Tot', 'Battuta Eff%',
+        'Ricez # (Perf)', 'Ricez +', 'Ricez -', 'Ricez = (Err)', 'Ricez Tot', 'Ricez Pos%', 'Ricez Perf%',
+        'Attacco # (Pto)', 'Attacco +', 'Attacco / (Mur)', 'Attacco = (Err)', 'Attacco Tot', 'Attacco Pto%', 'Attacco Eff%',
+        'Muro # (Pto)', 'Muro +', 'Muro = (Err)', 'Muro Tot',
+        'Difesa +', 'Difesa = (Err)', 'Difesa Tot', 'Difesa Pos%',
+      ];
+      const line = (label, counts) => {
+        const c = counts, d = formulas(counts);
+        return [
+          ...label, d.points, d.errors, d.plusMinus,
+          c.s_ace, c.s_pos, c.s_neu, c.s_err, d.serveTotal, d.serveEfficiency,
+          c.r_perf, c.r_pos, c.r_neg, c.r_err, d.receiveTotal, d.receivePositive, d.receivePerfect,
+          c.a_pto, c.a_pos, c.a_mur, c.a_err, d.attackTotal, d.attackKill, d.attackEff,
+          c.b_pto, c.b_pos, c.b_err, d.blockTotal,
+          c.d_pos, c.d_err, d.defenseTotal, d.defensePositive,
+        ].map((value) => value === '—' ? '-' : value);
+      };
+      const all = Object.values(state.sets);
+      const team = emptyStats();
+      const body = players.slice().sort((a, b) => a.number - b.number).map((player) => {
+        const counts = statsFor(player.id, all);
+        Object.keys(team).forEach((key) => { team[key] += counts[key] || 0; });
+        return line([player.number, player.name, player.role], counts);
+      });
+      const rows = [
+        ['SCOUT PALLAVOLISTICO - TOTALE PARTITA'],
+        [`Partita: ${state.homeTeam} vs ${state.awayTeam}`, '', `Competizione: ${state.competition}`],
+        [], headers, ...body, line(['TOT', 'TOTALE SQUADRA', '-'], team),
+      ];
       const csv = '﻿' + rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const link = document.createElement('a');
+      const clean = (value) => value.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
       link.href = url;
-      link.download = `VolleyScout_demo2_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `ScoutVolley_${clean(state.homeTeam)}_vs_${clean(state.awayTeam)}_${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
