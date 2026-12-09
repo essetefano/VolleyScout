@@ -327,7 +327,7 @@
 
     /* ── Altre schermate ── */
     .screen { min-width: 0; }
-    .roster-table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e0e6eb; border-radius: 10px; -webkit-overflow-scrolling: touch; }
+    .roster-table-wrap { position: relative; width: 100%; overflow-x: auto; border: 1px solid #e0e6eb; border-radius: 10px; -webkit-overflow-scrolling: touch; }
     table.plain { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; text-align: left; }
     .plain th { height: 44px; padding: 0 12px; color: #475666; background: #f1f4f7; font-size: 12px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
     .plain td { height: 52px; padding: 5px 12px; border-top: 1px solid #e9edf0; color: #33445a; }
@@ -351,6 +351,26 @@
     .empty-state h2 { margin: 0; color: #2a3c4d; font-size: 18px; }
     .empty-state p { margin: 0; font-size: 14px; }
 
+    /* Rosa modificabile */
+    .roster-add { margin-bottom: 14px; }
+    .add-player { display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(0, 240px) auto; align-items: end; gap: 12px; }
+    .add-player .button { min-height: 48px; }
+    .roster-input { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid #d3dce4; border-radius: 9px; color: #263747; background: #fff; font-size: 15px; }
+    .roster-input:hover { border-color: #9fb0bf; }
+    .roster-number { width: 76px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .roster-name { min-width: 150px; font-weight: 650; }
+    .roster-role { min-width: 170px; }
+    .roster-remove { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid transparent; border-radius: 9px; color: #8a3a40; background: transparent; }
+    .roster-remove:hover { border-color: #e9b9bd; background: #fdf0f1; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .libero-pick { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+    .libero-pick legend { margin-bottom: 8px; padding: 0; color: #2d4053; font-size: 13px; font-weight: 700; }
+    .libero-pick > div { display: grid; border: 1px solid #e0e6eb; border-radius: 9px; }
+    .sub-count { color: var(--muted); }
+    @media (max-width: 640px) {
+      .add-player { grid-template-columns: 90px minmax(0, 1fr); }
+      .add-role, .add-player .button { grid-column: 1 / -1; }
+    }
     dialog { width: min(500px, calc(100% - 24px)); max-height: 88vh; padding: 0; overflow: auto; border: 1px solid #d8e0e7; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 18px 55px rgb(7 20 34 / 28%); }
     dialog::backdrop { background: rgb(16 29 42 / 54%); }
     .dialog-heading { position: sticky; top: 0; display: flex; min-height: 64px; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid #e3e8ec; background: #fff; }
@@ -560,8 +580,17 @@
     </section>
 
     <section class="screen" id="screen-players" hidden>
-      <div class="page-heading"><div><h1>Rosa giocatrici</h1><p class="page-subtitle">Statistiche dimostrative della partita</p></div></div>
-      <section class="other-panel panel"><div class="panel-heading"><h2 id="rosterHeading">Giocatrici</h2><span class="stats-scope">TOTALE PARTITA</span></div><div class="roster-table-wrap"><table class="plain"><thead><tr><th>MAGLIA</th><th>NOME</th><th>RUOLO</th><th>PT+</th><th>ERR</th><th>+/−</th></tr></thead><tbody id="rosterRows"></tbody></table></div></section>
+      <div class="page-heading"><div><h1>Rosa giocatrici</h1><p class="page-subtitle">Modifica numero, nome e ruolo toccando il campo. Le statistiche sono della partita intera.</p></div></div>
+      <section class="other-panel panel roster-add"><div class="panel-heading"><h2>Aggiungi giocatrice</h2></div>
+        <form class="add-player" id="addPlayerForm" novalidate>
+          <label class="dialog-field add-number">Maglia<input name="number" type="number" inputmode="numeric" min="1" max="99" required></label>
+          <label class="dialog-field add-name">Nome<input name="name" maxlength="30" autocomplete="off" required></label>
+          <label class="dialog-field add-role">Ruolo<select name="role"></select></label>
+          <button class="button button-primary" type="submit" data-icon="plus">Aggiungi</button>
+        </form>
+        <p class="form-error" id="rosterError" role="alert" hidden></p>
+      </section>
+      <section class="other-panel panel"><div class="panel-heading"><h2 id="rosterHeading">Giocatrici</h2><span class="stats-scope">TOTALE PARTITA</span></div><div class="roster-table-wrap"><table class="plain"><thead><tr><th>MAGLIA</th><th>NOME</th><th>RUOLO</th><th>PT+</th><th>ERR</th><th>+/−</th><th><span class="visually-hidden">Azioni</span></th></tr></thead><tbody id="rosterRows"></tbody></table></div></section>
     </section>
     <section class="screen" id="screen-rotations" hidden>
       <div class="page-heading"><div><h1>Statistiche rotazioni</h1><p class="page-subtitle">Punti e fondamentali per rotazione</p></div></div>
@@ -586,9 +615,10 @@
   </dialog>
   <dialog id="formationDialog" aria-labelledby="formationTitle">
     <form class="dialog-content" id="formationForm">
-      <div class="dialog-heading"><h2 id="formationTitle">Formazione dimostrativa</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
-      <p class="dialog-copy">Seleziona sei giocatrici per il sestetto. La rosa e la formazione sono solo dimostrative.</p>
+      <div class="dialog-heading"><h2 id="formationTitle">Formazione</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
+      <p class="dialog-copy">Seleziona sei giocatrici per il sestetto e, sotto, fino a due liberi.</p>
       <div class="dialog-player-list" id="formationPlayers"></div>
+      <fieldset class="libero-pick" id="liberoPick"><legend>Liberi del set (max 2)</legend><div id="formationLiberos"></div></fieldset>
       <label class="dialog-field">Posizione iniziale della palleggiatrice<select name="rotation"></select></label>
       <p class="form-error" id="formationError" hidden>Seleziona esattamente sei giocatrici.</p>
       <div class="dialog-actions"><button class="button button-primary" type="submit">Applica formazione</button></div>
@@ -597,9 +627,10 @@
   <dialog id="substitutionDialog" aria-labelledby="substitutionTitle">
     <form class="dialog-content" id="substitutionForm">
       <div class="dialog-heading"><h2 id="substitutionTitle">Sostituzione</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
-      <p class="dialog-copy">Prova un cambio tra il sestetto e la panchina. In questa demo il limite è di sei cambi regolari.</p>
+      <p class="dialog-copy">Seleziona chi esce e chi entra. Massimo sei cambi regolari per set; gli scambi con il libero non contano.</p>
       <label class="dialog-field">Esce<select name="outgoing" required></select></label>
       <label class="dialog-field">Entra<select name="incoming" required></select></label>
+      <p class="dialog-copy sub-count" id="substitutionCount"></p>
       <p class="form-error" id="substitutionError" hidden></p>
       <div class="dialog-actions"><button class="button button-primary" type="submit">Conferma cambio</button></div>
     </form>
@@ -670,6 +701,7 @@
       ['point', 'point', 'Punto nostro'], ['perfect', 'perf', 'Perfetta'], ['check', 'pos', 'Positivo / tocco'],
       ['alert', 'neu', 'Neutro'], ['dash', 'neg', 'Negativo'], ['stuffed', 'err', 'Murato'], ['cross', 'err', 'Errore'],
     ];
+    const ROLES = ['P', 'S', 'C', 'O', 'L'];
     const ROLE_NAMES = { P: 'Palleggiatrice', S: 'Schiacciatrice', C: 'Centrale', O: 'Opposto', L: 'Libero' };
 
     const players = [
@@ -726,10 +758,13 @@
       });
       return ring.map((player) => player || rest.shift()).filter(Boolean).map((player) => player.id);
     }
+    // Liberi designati del set (max 2): di default le giocatrici con ruolo L che non sono nel sestetto.
+    function defaultLiberos() { return players.filter((player) => player.role === 'L' && !player.onCourt).slice(0, 2).map((player) => player.id); }
     function makeSet(homeScore = 0, awayScore = 0, rotation = 'P1', history = [], stats = {}, rotationPoints = []) {
       const set = {
         homeScore, awayScore, startingServer: 'home', server: 'home', rotation,
         currentCourt: buildRing(players.filter((player) => player.onCourt).map((player) => player.id)),
+        liberoIds: defaultLiberos(),
         stats: structuredClone(stats), history: structuredClone(history), substitutions: 0,
         rotationStats: Object.fromEntries(ROTATIONS.map((id) => [id, { pointsFor: 0, pointsAgainst: 0, stats: {} }])),
       };
@@ -764,7 +799,7 @@
           homeTeam: state.homeTeam, awayTeam: state.awayTeam, competition: state.competition,
           activeSet: state.activeSet, lastActiveSet: state.lastActiveSet, autoRotate: state.autoRotate,
           noteDismissed: !!state.noteDismissed, sets: state.sets,
-          onCourt: players.filter((player) => player.onCourt).map((player) => player.id),
+          players: players.map(({ id, number, name, role, onCourt }) => ({ id, number, name, role, onCourt: !!onCourt })),
           undo: undoStack.slice(-UNDO_LIMIT),
         }));
         storageOk = true;
@@ -781,7 +816,14 @@
       ['homeTeam', 'awayTeam', 'competition', 'activeSet', 'lastActiveSet', 'autoRotate', 'noteDismissed'].forEach((key) => { if (key in saved) state[key] = saved[key]; });
       state.sets = saved.sets;
       eventSeq = Math.max(eventSeq, saved.eventSeq || 0);
-      if (Array.isArray(saved.onCourt)) players.forEach((player) => { player.onCourt = saved.onCourt.includes(player.id); });
+      if (Array.isArray(saved.players) && saved.players.length) players.splice(0, players.length, ...saved.players);
+      else if (Array.isArray(saved.onCourt)) players.forEach((player) => { player.onCourt = saved.onCourt.includes(player.id); });
+      const validIds = new Set(players.map((player) => player.id));
+      Object.values(state.sets).forEach((set) => {
+        if (!Array.isArray(set.liberoIds)) set.liberoIds = players.filter((player) => player.role === 'L' && !set.currentCourt.includes(player.id)).slice(0, 2).map((player) => player.id);
+        set.liberoIds = set.liberoIds.filter((id) => validIds.has(id)).slice(0, 2);
+        set.currentCourt = set.currentCourt.filter((id) => validIds.has(id));
+      });
       undoStack.splice(0, undoStack.length, ...(saved.undo || []));
       return true;
     }
@@ -1030,10 +1072,13 @@
       const set = activeSet();
       const readOnly = isReadOnly();
       const court = players.filter((player) => set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
-      const bench = players.filter((player) => !set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
+      const liberoIds = set.liberoIds || [];
+      const liberos = players.filter((player) => liberoIds.includes(player.id) && !set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
+      const bench = players.filter((player) => !set.currentCourt.includes(player.id) && !liberoIds.includes(player.id)).sort((a, b) => a.number - b.number);
       const span = 1 + SKILLS.length;
       const label = (text) => `<tr class="label-row"><td colspan="${span}"><span>${text}</span></td></tr>`;
       $('#matrixBody').innerHTML = label(`IN CAMPO · ${court.length}/6`) + court.map((player) => playerRow(player, false, readOnly)).join('') +
+        (liberos.length ? label(`LIBERI · ${liberos.length}`) + liberos.map((player) => playerRow(player, false, readOnly)).join('') : '') +
         (bench.length ? label(`PANCHINA · ${bench.length}`) + bench.map((player) => playerRow(player, true, readOnly)).join('') : '');
       state.flash = null;
       const correcting = state.correctionMode && !readOnly;
@@ -1090,8 +1135,16 @@
       $('#rosterHeading').textContent = `${players.length} giocatrici`;
       $('#rosterRows').innerHTML = players.slice().sort((a, b) => a.number - b.number).map((player) => {
         const derived = formulas(statsFor(player.id, Object.values(state.sets)));
-        return `<tr><td>#${player.number}</td><td>${escapeHtml(player.name)}</td><td>${ROLE_NAMES[player.role]}</td><td>${derived.points}</td><td>${derived.errors}</td><td class="${derived.plusMinus >= 0 ? 'stat-positive' : 'stat-negative'}">${derived.plusMinus > 0 ? '+' : ''}${derived.plusMinus}</td></tr>`;
+        const roleOptions = ROLES.map((role) => `<option value="${role}" ${role === player.role ? 'selected' : ''}>${role} · ${ROLE_NAMES[role]}</option>`).join('');
+        return `<tr>
+          <td><input class="roster-input roster-number" type="number" inputmode="numeric" min="1" max="99" value="${player.number}" data-roster="number" data-player="${player.id}" aria-label="Numero di maglia di ${escapeHtml(player.name)}"></td>
+          <td><input class="roster-input roster-name" maxlength="30" value="${escapeHtml(player.name)}" data-roster="name" data-player="${player.id}" aria-label="Nome della maglia ${player.number}"></td>
+          <td><select class="roster-input roster-role" data-roster="role" data-player="${player.id}" aria-label="Ruolo di ${escapeHtml(player.name)}">${roleOptions}</select></td>
+          <td>${derived.points}</td><td>${derived.errors}</td><td class="${derived.plusMinus >= 0 ? 'stat-positive' : 'stat-negative'}">${derived.plusMinus > 0 ? '+' : ''}${derived.plusMinus}</td>
+          <td><button class="roster-remove" type="button" data-action="remove-player" data-player="${player.id}" data-icon="cross" aria-label="Rimuovi ${escapeHtml(player.name)} dalla rosa"></button></td>
+        </tr>`;
       }).join('');
+      $('#rosterRows').querySelectorAll('[data-icon]').forEach((node) => { if (!node.querySelector('svg')) node.insertAdjacentHTML('afterbegin', icon(node.dataset.icon, 18)); });
       const rows = aggregateRotations();
       const eligible = rows.filter((row) => row.pointsFor + row.pointsAgainst > 0 || Object.values(row.stats).some((value) => value > 0));
       const top = eligible.slice().sort((a, b) => b.differential - a.differential)[0];
@@ -1206,6 +1259,9 @@
     function openFormationDialog() {
       const set = activeSet();
       $('#formationPlayers').innerHTML = players.map((player) => `<label class="dialog-player"><input type="checkbox" name="starter" value="${player.id}" ${set.currentCourt.includes(player.id) ? 'checked' : ''}><span class="jersey">${player.number}</span><span class="player-name">${escapeHtml(player.name)}</span><span class="role-badge role-${player.role.toLowerCase()}">${player.role}</span></label>`).join('');
+      const liberoCandidates = players.filter((player) => player.role === 'L').sort((a, b) => a.number - b.number);
+      $('#liberoPick').hidden = liberoCandidates.length === 0;
+      $('#formationLiberos').innerHTML = liberoCandidates.map((player) => `<label class="dialog-player"><input type="checkbox" name="libero" value="${player.id}" ${(set.liberoIds || []).includes(player.id) ? 'checked' : ''}><span class="jersey">${player.number}</span><span class="player-name">${escapeHtml(player.name)}</span><span class="role-badge role-l">L</span></label>`).join('');
       $('#formationForm').elements.rotation.innerHTML = ROTATIONS.map((rotation) => `<option value="${rotation}" ${rotation === set.rotation ? 'selected' : ''}>${rotation}</option>`).join('');
       $('#formationError').hidden = true;
       $('#formationDialog').showModal();
@@ -1218,10 +1274,68 @@
       $('#substitutionForm').elements.outgoing.innerHTML = outgoing.map(option).join('');
       $('#substitutionForm').elements.incoming.innerHTML = incoming.map(option).join('');
       const blocked = outgoing.length === 0 || incoming.length === 0;
+      const regular = set.substitutions || 0;
+      $('#substitutionCount').textContent = `Cambi regolari usati in questo set: ${regular} su 6.`;
       $('#substitutionError').hidden = !blocked;
       $('#substitutionError').textContent = blocked ? 'Servono almeno una giocatrice in campo e una in panchina.' : '';
       $('#substitutionDialog').showModal();
     }
+
+    /* ── Rosa: aggiungi, modifica, rimuovi ── */
+    function rosterError(message) { const box = $('#rosterError'); box.textContent = message || ''; box.hidden = !message; }
+    function playerUsed(playerId) {
+      return Object.values(state.sets).some((set) => set.currentCourt.includes(playerId)
+        || Object.values(set.stats[playerId] || {}).some((count) => count > 0));
+    }
+    function addPlayer(form) {
+      const number = Number(form.elements.number.value);
+      const name = form.elements.name.value.trim();
+      const role = form.elements.role.value;
+      if (!Number.isInteger(number) || number < 1 || number > 99) return rosterError('Il numero di maglia va da 1 a 99.');
+      if (!name) return rosterError('Inserisci il nome della giocatrice.');
+      if (players.some((player) => player.number === number)) return rosterError(`Il numero ${number} è già assegnato.`);
+      players.push({ id: `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, number, name, role, onCourt: false });
+      form.reset(); form.elements.role.value = 'S';
+      rosterError('');
+      render();
+      form.elements.number.focus();
+    }
+    function updatePlayer(input) {
+      const player = players.find((item) => item.id === input.dataset.player);
+      if (!player) return;
+      const field = input.dataset.roster;
+      if (field === 'number') {
+        const number = Number(input.value);
+        if (!Number.isInteger(number) || number < 1 || number > 99) { input.value = player.number; return rosterError('Il numero di maglia va da 1 a 99.'); }
+        if (players.some((item) => item !== player && item.number === number)) { input.value = player.number; return rosterError(`Il numero ${number} è già assegnato.`); }
+        player.number = number;
+      } else if (field === 'name') {
+        const name = input.value.trim();
+        if (!name) { input.value = player.name; return rosterError('Il nome non può essere vuoto.'); }
+        player.name = name;
+      } else if (field === 'role') {
+        player.role = input.value;
+        if (player.role !== 'L') Object.values(state.sets).forEach((set) => { set.liberoIds = (set.liberoIds || []).filter((id) => id !== player.id); });
+      }
+      rosterError('');
+      render();
+    }
+    function removePlayer(playerId) {
+      const player = players.find((item) => item.id === playerId);
+      if (!player) return;
+      if (playerUsed(playerId)) return rosterError(`Non puoi rimuovere #${player.number} ${player.name}: è in campo o ha statistiche in questa partita. Toglila prima dal sestetto, oppure inizia una nuova partita.`);
+      if (!confirm(`Rimuovere #${player.number} ${player.name} dalla rosa?`)) return;
+      players.splice(players.indexOf(player), 1);
+      Object.values(state.sets).forEach((set) => {
+        set.liberoIds = (set.liberoIds || []).filter((id) => id !== playerId);
+        delete set.stats[playerId];
+      });
+      rosterError('');
+      render();
+    }
+    $('#addPlayerForm').elements.role.innerHTML = ROLES.map((role) => `<option value="${role}" ${role === 'S' ? 'selected' : ''}>${role} · ${ROLE_NAMES[role]}</option>`).join('');
+    $('#addPlayerForm').addEventListener('submit', (event) => { event.preventDefault(); addPlayer(event.currentTarget); });
+    $('#rosterRows').addEventListener('change', (event) => { if (event.target.matches('[data-roster]')) updatePlayer(event.target); });
 
     /* ── Eventi ── */
     document.addEventListener('click', (event) => {
@@ -1274,6 +1388,7 @@
       else if (action === 'substitution') { if (isReadOnly()) return showNotice('Seleziona un set per registrare un cambio.'); openSubstitutionDialog(); }
       else if (action === 'export') exportCsv();
       else if (action === 'new-match') { if (confirm('Iniziare una nuova partita? Punteggi, statistiche ed eventi di questa partita verranno cancellati da questo dispositivo. Esporta prima il CSV se ti serve.')) { newMatch(); clearNotice(); render(); } }
+      else if (action === 'remove-player') removePlayer(button.dataset.player);
       else if (action === 'close-dialog') button.closest('dialog').close();
     });
     $('#autoRotate').addEventListener('change', (event) => { state.autoRotate = event.target.checked; saveState(); });
@@ -1289,13 +1404,17 @@
     $('#formationForm').addEventListener('submit', (event) => {
       event.preventDefault();
       const selected = [...event.currentTarget.querySelectorAll('[name="starter"]:checked')].map((input) => input.value);
-      if (selected.length !== 6) { $('#formationError').hidden = false; return; }
+      const liberosPicked = [...event.currentTarget.querySelectorAll('[name="libero"]:checked')].map((input) => input.value);
+      const formationFail = (message) => { $('#formationError').textContent = message; $('#formationError').hidden = false; };
+      if (selected.length !== 6) return formationFail('Seleziona esattamente sei giocatrici per il sestetto.');
+      if (liberosPicked.length > 2) return formationFail('Puoi indicare al massimo due liberi.');
       saveUndo();
       const set = activeSet();
       set.currentCourt = buildRing(selected);
+      set.liberoIds = liberosPicked;
       set.rotation = event.currentTarget.elements.rotation.value;
       players.forEach((player) => { player.onCourt = selected.includes(player.id); });
-      addEvent('rotation', 'Formazione dimostrativa aggiornata');
+      addEvent('rotation', 'Formazione aggiornata');
       $('#formationDialog').close();
       render();
     });
@@ -1309,12 +1428,15 @@
       const incoming = players.find((player) => player.id === inId);
       const fail = (message) => { $('#substitutionError').textContent = message; $('#substitutionError').hidden = false; };
       if (!out || !incoming || !set.currentCourt.includes(outId) || set.currentCourt.includes(inId)) return fail('Seleziona una giocatrice in campo e una in panchina.');
-      if (set.substitutions >= 6 && out.role !== 'L' && incoming.role !== 'L') return fail('Limite dimostrativo di sei cambi regolari raggiunto.');
+      if (set.substitutions >= 6 && out.role !== 'L' && incoming.role !== 'L') return fail('Limite regolamentare di sei cambi raggiunto: resta possibile solo lo scambio con il libero.');
       saveUndo();
       set.currentCourt = set.currentCourt.map((id) => id === outId ? inId : id);
-      set.substitutions += out.role === 'L' || incoming.role === 'L' ? 0 : 1;
+      const liberoSwap = out.role === 'L' || incoming.role === 'L';
+      set.substitutions += liberoSwap ? 0 : 1;
+      set.liberoIds = set.liberoIds || [];
+      if (incoming.role === 'L' && !set.liberoIds.includes(inId)) set.liberoIds = [...set.liberoIds, inId].slice(0, 2);
       players.forEach((player) => { player.onCourt = set.currentCourt.includes(player.id); });
-      addEvent('substitution', `Cambio · #${out.number} ${out.name} / #${incoming.number} ${incoming.name}`);
+      addEvent('substitution', `${liberoSwap ? 'Libero' : 'Cambio'} · esce #${out.number} ${out.name}, entra #${incoming.number} ${incoming.name}`);
       $('#substitutionDialog').close();
       render();
     });

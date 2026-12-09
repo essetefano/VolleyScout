@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React, as requested by the user.
+Single-file HTML/CSS/JS (demo-volleyscout-diretta.html), installable as an offline PWA (manifest.webmanifest, sw.js). The earlier React version in app/ was removed once the HTML version covered roster and libero management.
 
 ## Users
 
@@ -27,7 +27,7 @@ The app is used courtside during live play, primarily on a tablet and by touch. 
 - Manage a match roster, lineups, libero assignments, substitutions, and up to five sets.
 - Record player skill events, manually adjust the score, inspect rotations and event history, and undo actions.
 - Calculate player, team, set, and rotation statistics and export match data.
-- Match state is stored in the browser; no backend or cross-device synchronization is specified.
+- Match state is stored on the device (localStorage) and survives reloads and offline use; no backend or cross-device synchronization.
 - The full workflow described in the supplied VolleyScout specification is in scope.
 - The first launch starts with an empty match to configure, not the sample roster.
 
