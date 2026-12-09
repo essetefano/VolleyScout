@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172432">
+  <meta name="description" content="Demo offline interattiva di VolleyScout, scouting pallavolo ottimizzato per tablet.">
+  <title>VolleyScout — Demo offline</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --ink: #172432;
+      --ink-soft: #324252;
+      --muted: #64717d;
+      --line: #dce2e7;
+      --canvas: #f2f4f6;
+      --paper: #fff;
+      --blue: #2563eb;
+      --blue-dark: #194fca;
+      --green: #157347;
+      --red: #bd3940;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; min-height: 100%; background: var(--canvas); }
+    body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #6d9cff;
+      outline-offset: 2px;
+    }
+    ::selection { color: #10233d; background: #cfe0ff; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #e6eaee; }
+    ::-webkit-scrollbar-thumb { border: 2px solid #e6eaee; border-radius: 8px; background: #9da9b4; }
+    .icon { width: 20px; height: 20px; flex: 0 0 auto; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .app-header {
+      position: sticky; z-index: 20; top: 0; display: flex; min-height: 72px;
+      align-items: center; justify-content: space-between; gap: 20px; padding: 10px 28px;
+      color: #fff; background: #172432; box-shadow: 0 2px 8px rgb(18 33 49 / 14%);
+    }
+    .brand { display: flex; min-width: 190px; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.035em; }
+    .brand-mark {
+      display: grid; width: 36px; height: 36px; place-items: center; border-radius: 9px;
+      color: #fff; background: var(--blue); font-size: 20px; font-weight: 850; letter-spacing: -.06em;
+    }
+    .header-match { display: flex; flex: 1; align-items: center; justify-content: center; gap: 10px; color: #f0f3f6; font-size: 14px; }
+    .header-match span { color: #c5ced6; font-size: 12px; }
+    .header-match small { margin-left: 10px; color: #c5ced6; font-size: 12px; }
+    .header-actions { display: flex; min-width: 286px; align-items: center; justify-content: flex-end; gap: 8px; }
+    .header-action, .new-match-button {
+      display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 12px; border: 1px solid #495764; border-radius: 8px; color: #f7f9fb;
+      background: transparent; font-size: 12px; font-weight: 650; white-space: nowrap;
+    }
+    .header-action:hover { border-color: #8392a0; background: #253546; }
+    .new-match-button { border-color: var(--blue); background: var(--blue); }
+    .new-match-button:hover { border-color: #3974f2; background: #3974f2; }
+    .workspace { display: grid; min-height: calc(100vh - 72px); grid-template-columns: 220px minmax(0, 1fr); }
+    .side-nav {
+      position: sticky; top: 72px; display: flex; height: calc(100vh - 72px); flex-direction: column;
+      gap: 5px; padding: 22px 14px 18px; border-right: 1px solid #dfe4e9; background: #fff;
+    }
+    .nav-section, .side-label { padding: 0 12px; color: #64717d; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+    .nav-section { margin-bottom: 5px; }
+    .nav-link {
+      position: relative; display: flex; min-height: 48px; align-items: center; gap: 12px;
+      padding: 0 12px; border: 0; border-radius: 8px; color: #4a5967; background: transparent;
+      font-size: 14px; font-weight: 600; text-align: left;
+    }
+    .nav-link:hover { color: var(--ink); background: #f1f4f7; }
+    .nav-link.active { color: #174ab2; background: #edf3ff; }
+    .nav-link .icon { color: #647484; }
+    .nav-link.active .icon { color: #1d58cf; }
+    .nav-count {
+      display: inline-grid; min-width: 23px; height: 23px; margin-left: auto; padding: 0 5px;
+      place-items: center; border-radius: 20px; color: #33465a; background: #e8edf2;
+      font-size: 11px; font-variant-numeric: tabular-nums;
+    }
+    .sidebar-bottom { display: grid; gap: 11px; margin-top: auto; padding-top: 15px; border-top: 1px solid #e4e8ec; }
+    .sidebar-status { display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #314253; font-size: 13px; font-weight: 650; }
+    .sidebar-status i, .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #24a36b; }
+    .sidebar-caption { padding: 0 12px; color: #64717d; font-size: 11px; }
+    .main-content { width: 100%; max-width: 1800px; min-width: 0; margin: 0 auto; padding: 24px 30px 18px; }
+
+    .demo-note {
+      display: flex; min-height: 40px; align-items: center; gap: 9px; margin-bottom: 16px;
+      padding: 8px 12px; border: 1px solid #d6e2f5; border-radius: 8px;
+      color: #294d7f; background: #eef4fd; font-size: 11px;
+    }
+    .demo-note strong { color: #1e477d; }
+    .demo-note .icon { width: 17px; height: 17px; }
+    .page-heading { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+    .page-heading h1 { margin: 0; color: #182635; font-size: clamp(24px, 2.2vw, 31px); font-weight: 760; letter-spacing: -.035em; line-height: 1.16; }
+    .page-subtitle { margin: 5px 0 0; color: #64717d; font-size: 12px; }
+    .set-picker {
+      display: flex; min-height: 46px; align-items: center; gap: 4px; padding: 4px;
+      border: 1px solid #d9e0e6; border-radius: 10px; background: #e9edf1;
+    }
+    .set-picker button {
+      display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 6px;
+      padding: 0 12px; border: 0; border-radius: 7px; color: #526170; background: transparent;
+      font-size: 12px; font-weight: 650; white-space: nowrap;
+    }
+    .set-picker button:hover { color: #233649; background: #f9fafb; }
+    .set-picker button.active { color: #1b4eae; background: #fff; box-shadow: 0 1px 3px rgb(20 38 55 / 14%); }
+    .set-picker small { color: #657587; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .panel { min-width: 0; border: 1px solid #dce2e7; border-radius: 12px; background: #fff; }
+    .scoreboard { margin-bottom: 16px; padding: 18px 20px 13px; }
+    .scoreboard-heading, .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .scoreboard-heading { padding-bottom: 13px; border-bottom: 1px solid #edf0f3; }
+    .scoreboard-heading h2 { margin: 0; color: #263545; font-size: 17px; font-weight: 700; }
+    .scoreboard-heading h2 strong { color: #263545; font: inherit; }
+    .scoreboard-heading h2 span { padding: 0 5px; color: #84919d; font-size: 12px; font-weight: 550; }
+    .live-pill, .status-pill {
+      display: inline-flex; min-height: 26px; align-items: center; gap: 7px; padding: 0 10px;
+      border: 1px solid #cfe8d9; border-radius: 20px; color: #17613c; background: #eff8f2;
+      font-size: 9px; font-weight: 800; letter-spacing: .04em; white-space: nowrap;
+    }
+    .live-dot { width: 7px; height: 7px; }
+    .status-pill { border-color: #e5dfc9; color: #745a1c; background: #fbf7e9; }
+    .score-core {
+      display: grid; min-height: 190px; grid-template-columns: minmax(0, 1fr) 118px minmax(0, 1fr);
+      align-items: center; gap: 10px; padding: 12px 4%;
+    }
+    .team-score { display: grid; justify-items: center; gap: 3px; }
+    .score-team-name { max-width: 100%; overflow: hidden; color: #344556; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .score-value { color: #142437; font-size: clamp(64px, 7vw, 92px); font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.06em; line-height: 1.05; }
+    .score-actions { display: flex; gap: 9px; margin-top: 5px; }
+    .score-control {
+      display: grid; width: 54px; height: 48px; place-items: center; border: 1px solid #cdd6df;
+      border-radius: 8px; color: #35485a; background: #fff; transition: background 120ms ease, border-color 120ms ease;
+    }
+    .score-control:hover:not(:disabled) { border-color: #90a2b3; background: #f2f5f8; }
+    .score-control.primary { border-color: var(--blue); color: #fff; background: var(--blue); }
+    .score-control.primary:hover:not(:disabled) { border-color: var(--blue-dark); background: var(--blue-dark); }
+    .score-control:disabled, .button:disabled, .set-picker button:disabled { opacity: .48; }
+    .score-middle { display: grid; justify-items: center; gap: 7px; color: #64717d; font-size: 10px; font-weight: 750; letter-spacing: .08em; }
+    .score-separator { color: #a4afb9; font-size: 35px; font-weight: 300; line-height: 1; }
+    .sets-won { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: #536271; font-size: 10px; font-weight: 600; letter-spacing: 0; }
+    .sets-won b { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .sets-won strong { color: #213447; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .sets-won i { width: 1px; height: 16px; background: #d7dde3; }
+    .serve-strip {
+      display: grid; min-height: 60px; grid-template-columns: minmax(145px, .8fr) minmax(140px, .8fr) minmax(250px, 1.4fr);
+      align-items: center; gap: 15px; padding: 10px 14px; border: 1px solid #e1e6eb; border-radius: 9px; background: #f7f9fb;
+    }
+    .serve-info { display: flex; align-items: center; gap: 10px; }
+    .serve-info .live-dot { width: 10px; height: 10px; box-shadow: 0 0 0 4px #e1f2e9; }
+    .serve-info > span:last-child, .rotation-info { display: grid; gap: 3px; }
+    .serve-info small, .rotation-info small { color: #64717d; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+    .serve-info strong, .rotation-info strong { color: #263747; font-size: 12px; font-weight: 700; }
+    .rotation-info strong { font-size: 14px; }
+    .rotation-rail { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .rotation-rail button {
+      display: grid; min-width: 37px; height: 35px; padding: 0 6px; place-items: center;
+      border: 1px solid #d6dde4; border-radius: 6px; color: #4f5f6e; background: #fff; font-size: 11px; font-weight: 700;
+    }
+    .rotation-rail button:hover:not(:disabled) { border-color: #9eacba; background: #f0f4f7; }
+    .rotation-rail button.active { border-color: #275fd0; color: #fff; background: #275fd0; }
+    .rotation-rail button.rotate-button { min-width: 40px; margin-left: 3px; color: #1e50b0; }
+    .rotation-rail button:disabled { opacity: .48; }
+    .scoreboard-foot { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 12px; padding-top: 9px; color: #64717d; font-size: 11px; }
+    .auto-rotate { display: inline-flex; align-items: center; gap: 7px; color: #435363; cursor: pointer; }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--blue); }
+    .text-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 0 7px; border: 0; border-radius: 6px; color: #2456b8; background: transparent; font-size: 12px; font-weight: 700; }
+    .text-button:hover:not(:disabled) { background: #eff4fc; }
+    .text-button:disabled { color: #87939e; }
+    .inline-notice { margin: 8px 0 0; color: #885f00; font-size: 12px; }
+
+    .live-workspace { display: grid; grid-template-columns: minmax(270px, .82fr) minmax(460px, 1.38fr); align-items: start; gap: 16px; }
+    .players-panel, .skills-panel, .team-stats, .recent-events, .other-panel { padding: 17px; }
+    .panel-heading { margin-bottom: 13px; }
+    .panel-heading h2 { margin: 0; color: #1e2d3b; font-size: 17px; font-weight: 720; letter-spacing: -.02em; }
+    .button {
+      display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 13px; border: 1px solid transparent; border-radius: 7px; font-size: 12px; font-weight: 680; white-space: nowrap;
+    }
+    .button-outline { border-color: #d3dbe2; color: #344657; background: #fff; }
+    .button-outline:hover { border-color: #aebac5; background: #f6f8fa; }
+    .button-primary { color: #fff; background: var(--blue); }
+    .button-primary:hover { background: var(--blue-dark); }
+    .player-list { display: grid; gap: 5px; }
+    .player-list-label { display: flex; justify-content: space-between; padding: 5px 8px; color: #64717d; font-size: 9px; font-weight: 800; letter-spacing: .09em; }
+    .bench-label { margin-top: 8px; padding-top: 11px; border-top: 1px solid #e7ebef; }
+    .player-row {
+      display: grid; width: 100%; min-height: 47px; grid-template-columns: 34px minmax(0, 1fr) 28px auto auto;
+      align-items: center; gap: 9px; padding: 5px 9px; border: 1px solid transparent; border-radius: 8px;
+      color: #293a4a; background: #f6f8fa; text-align: left;
+    }
+    .player-row:hover { border-color: #cbd6e0; background: #f1f5f8; }
+    .player-row.selected { border-color: #b6ccfa; background: #eff4ff; }
+    .bench-player { color: #667381; background: #fafbfc; }
+    .jersey { display: inline-grid; width: 31px; height: 31px; place-items: center; border: 1px solid #d6dfe7; border-radius: 7px; color: #34485c; background: #fff; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .player-name { min-width: 0; overflow: hidden; color: inherit; font-size: 12px; font-weight: 640; text-overflow: ellipsis; white-space: nowrap; }
+    .role-badge { display: inline-grid; min-width: 24px; height: 24px; padding: 0 5px; place-items: center; border-radius: 6px; color: #44566a; background: #e8edf2; font-size: 10px; font-weight: 800; }
+    .role-p { color: #2454ad; background: #e6efff; }
+    .role-s { color: #176c53; background: #e4f3ec; }
+    .role-c { color: #8a5a08; background: #fff1d7; }
+    .role-o { color: #7546a2; background: #f1eafb; }
+    .role-l { color: #a64237; background: #fae9e5; }
+    .libero-tag { color: #a64237; font-size: 8px; font-weight: 800; letter-spacing: .06em; }
+    .player-points { display: flex; align-items: baseline; gap: 3px; color: #1d2f41; font-size: 13px; font-weight: 760; font-variant-numeric: tabular-nums; }
+    .player-points small { color: #687683; font-size: 8px; font-weight: 750; }
+    .players-panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e8ecf0; }
+    .players-panel-footer > span { color: #64717d; font-size: 10px; line-height: 1.4; }
+    .skill-panel-heading { align-items: flex-start; }
+    .skill-panel-heading h2 { display: flex; align-items: center; gap: 7px; }
+    .selected-jersey { display: inline-flex; min-height: 25px; align-items: center; padding: 0 7px; border-radius: 5px; color: #224fa9; background: #eaf1ff; font-size: 12px; font-weight: 750; }
+    .mode-toggle { min-height: 40px; border-color: #cddbed; color: #1e55b5; background: #f1f6ff; }
+    .mode-toggle.active { border-color: #e6c27b; color: #79500a; background: #fff5df; }
+    .player-summary { display: flex; min-height: 50px; align-items: center; gap: 19px; margin-bottom: 9px; padding: 8px 11px; border: 1px solid #e4e9ee; border-radius: 8px; background: #f8fafb; }
+    .player-summary > div { display: flex; align-items: baseline; gap: 6px; }
+    .player-summary > div span { color: #65727e; font-size: 9px; font-weight: 800; }
+    .player-summary > div strong { color: #253748; font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .player-summary .role-badge { margin-left: auto; }
+    .positive { color: #176b44 !important; }
+    .negative { color: #b5373e !important; }
+    .skill-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+    .skill-group { min-width: 0; padding: 9px 0 8px; border-bottom: 1px solid #e8edf1; }
+    .skill-group h3 { margin: 0 0 5px; color: #394a5b; font-size: 12px; font-weight: 750; }
+    .skill-row { display: grid; min-height: 38px; grid-template-columns: 25px minmax(0, 1fr) 26px 42px; align-items: center; gap: 7px; }
+    .skill-code { display: inline-grid; width: 23px; height: 23px; place-items: center; border: 1px solid #dce3e9; border-radius: 5px; color: #405466; background: #f4f6f8; font-size: 12px; font-weight: 800; }
+    .skill-code.good { border-color: #c9e6d5; color: #176b44; background: #edf7f0; }
+    .skill-code.bad { border-color: #efd2d3; color: #a73940; background: #fbf0f0; }
+    .skill-label { min-width: 0; color: #435260; font-size: 11px; line-height: 1.2; }
+    .skill-count { color: #314354; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+    .skill-add { display: grid; width: 40px; height: 36px; place-items: center; border: 1px solid #d5dfe8; border-radius: 6px; color: #2458b8; background: #fff; touch-action: manipulation; }
+    .skill-add:hover:not(:disabled) { border-color: #9cb6e0; background: #f0f5ff; }
+    .skill-add.correction { border-color: #ead8b2; color: #815b10; background: #fff8e9; }
+    .touch-hint { margin: 10px 0 0; color: #64717d; font-size: 10px; }
+    .below-grid { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.25fr); gap: 16px; margin-top: 16px; }
+    .stats-scope { color: #64717d; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .team-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px 15px; }
+    .team-stat-grid > div { display: grid; gap: 4px; }
+    .team-stat-grid span { color: #62717f; font-size: 10px; }
+    .team-stat-grid strong { color: #27394b; font-size: 17px; font-weight: 740; font-variant-numeric: tabular-nums; }
+    .event-list, .full-event-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+    .event-list li, .full-event-list li { display: grid; min-height: 39px; grid-template-columns: 42px 10px minmax(0, 1fr) auto; align-items: center; gap: 9px; border-bottom: 1px solid #edf0f3; }
+    .event-list li:last-child, .full-event-list li:last-child { border-bottom: 0; }
+    .event-list time, .full-event-list time { color: #64717d; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .event-marker { width: 8px; height: 8px; border-radius: 50%; background: #8293a2; }
+    .event-marker.skill { background: #3673d3; }
+    .event-marker.score { background: #219368; }
+    .event-marker.substitution { background: #c08826; }
+    .event-description { min-width: 0; overflow: hidden; color: #3e4e5e; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .event-score { color: #35495c; font-size: 11px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .app-footer { display: flex; justify-content: space-between; gap: 15px; padding: 20px 2px 4px; color: #65727e; font-size: 10px; }
+
+    .screen[hidden] { display: none; }
+    .screen { min-width: 0; }
+    .roster-table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e0e6eb; border-radius: 8px; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; text-align: left; }
+    th { height: 39px; padding: 0 10px; color: #536271; background: #f3f6f8; font-size: 9px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+    td { height: 47px; padding: 5px 10px; border-top: 1px solid #e9edf0; color: #3c4d5c; }
+    .stat-positive { color: #176b44; }
+    .stat-negative { color: #b5373e; }
+    .rotation-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .rotation-callout { display: grid; min-height: 120px; align-content: center; gap: 6px; padding: 17px 19px; border: 1px solid #dce2e7; border-radius: 11px; background: #fff; }
+    .rotation-callout span { color: #60707e; font-size: 9px; font-weight: 800; letter-spacing: .09em; }
+    .rotation-callout strong { color: #24374a; font-size: 28px; font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+    .rotation-callout small { color: #64717d; font-size: 11px; }
+    .rotation-callout.current { border-color: #b7cafa; background: #f3f7ff; }
+    .rotation-callout.current strong { color: #1f55b7; }
+    .rotation-table { min-width: 850px; }
+    .rotation-table td, .rotation-table th { text-align: center; }
+    .rotation-table td:first-child, .rotation-table th:first-child { text-align: left; }
+    .current-row { background: #f1f6ff; }
+    .current-tag { margin-left: 8px; padding: 3px 5px; border-radius: 4px; color: #1e51b0; background: #dfeaff; font-size: 8px; font-weight: 800; }
+    .full-event-list li { min-height: 49px; grid-template-columns: 46px 48px 10px minmax(0, 1fr) 45px 54px; gap: 11px; }
+    .history-set { display: inline-grid; min-height: 25px; place-items: center; border: 1px solid #dce4ec; border-radius: 5px; color: #465b70; background: #f5f7f9; font-size: 10px; font-weight: 750; }
+    .empty-state { display: grid; min-height: 280px; align-content: center; justify-items: center; gap: 10px; color: #60707e; text-align: center; }
+    .empty-state h2 { margin: 0; color: #2a3c4d; font-size: 18px; }
+    .empty-state p { margin: 0; font-size: 12px; }
+    .dialog-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(16 29 42 / 54%); }
+    dialog { width: min(500px, calc(100% - 24px)); max-height: 88vh; padding: 0; overflow: auto; border: 1px solid #d8e0e7; border-radius: 12px; color: var(--ink); background: #fff; box-shadow: 0 18px 55px rgb(7 20 34 / 28%); }
+    dialog::backdrop { background: rgb(16 29 42 / 54%); }
+    .dialog-heading { position: sticky; top: 0; display: flex; min-height: 62px; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid #e3e8ec; background: #fff; }
+    .dialog-heading h2 { margin: 0; color: #1d2d3c; font-size: 17px; }
+    .dialog-content { display: grid; gap: 14px; padding: 17px 19px 19px; }
+    .dialog-copy { margin: 0; color: #586877; font-size: 12px; line-height: 1.5; }
+    .dialog-field { display: grid; gap: 6px; color: #344657; font-size: 11px; font-weight: 700; }
+    .dialog-field input, .dialog-field select { width: 100%; height: 42px; padding: 0 11px; border: 1px solid #cbd4dc; border-radius: 6px; color: #263747; background: #fff; font-size: 13px; }
+    .dialog-player-list { display: grid; max-height: 270px; overflow: auto; border: 1px solid #e0e6eb; border-radius: 7px; }
+    .dialog-player { display: grid; min-height: 43px; grid-template-columns: 18px 32px minmax(0, 1fr) 26px; align-items: center; gap: 9px; padding: 5px 10px; border-bottom: 1px solid #edf0f2; cursor: pointer; }
+    .dialog-player:last-child { border-bottom: 0; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 3px; }
+    .form-error { margin: 0; color: #a82f37; font-size: 12px; font-weight: 600; }
+
+    @media (max-width: 1200px) {
+      .app-header { padding-right: 18px; padding-left: 18px; }
+      .brand { min-width: 160px; }
+      .workspace { grid-template-columns: 76px minmax(0, 1fr); }
+      .side-nav { align-items: center; padding-right: 9px; padding-left: 9px; }
+      .nav-section, .nav-link > span:not(.nav-count), .sidebar-bottom { display: none; }
+      .nav-link { width: 52px; min-height: 50px; justify-content: center; padding: 0; }
+      .nav-link .icon { width: 23px; height: 23px; }
+      .nav-count { position: absolute; top: 0; right: -3px; min-width: 19px; height: 19px; font-size: 9px; }
+      .main-content { padding-right: 20px; padding-left: 20px; }
+      .live-workspace { grid-template-columns: minmax(240px, .75fr) minmax(410px, 1.25fr); gap: 13px; }
+      .players-panel, .skills-panel, .team-stats, .recent-events { padding: 15px; }
+      .serve-strip { grid-template-columns: minmax(125px, .8fr) minmax(115px, .7fr) minmax(240px, 1.5fr); gap: 9px; }
+    }
+    @media (max-width: 900px) {
+      .app-header { min-height: 64px; gap: 10px; padding: 8px 14px; }
+      .brand { min-width: auto; font-size: 17px; }
+      .header-match { justify-content: flex-start; gap: 6px; overflow: hidden; font-size: 12px; white-space: nowrap; }
+      .header-match small { display: none; }
+      .header-actions { min-width: auto; gap: 6px; }
+      .header-action, .new-match-button { min-height: 40px; padding: 0 10px; font-size: 11px; }
+      .workspace { display: flex; min-height: calc(100vh - 64px); flex-direction: column; }
+      .side-nav { position: sticky; z-index: 15; top: 64px; display: flex; width: 100%; height: 62px; flex-direction: row; justify-content: center; gap: 6px; padding: 6px 12px; border-right: 0; border-bottom: 1px solid #d9e0e6; box-shadow: 0 2px 5px rgb(20 34 48 / 5%); }
+      .nav-section, .nav-link > span:not(.nav-count), .sidebar-bottom { display: none; }
+      .nav-link { width: 52px; min-height: 48px; }
+      .main-content { padding: 19px 18px 15px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+      .set-picker { width: 100%; min-height: 48px; justify-content: space-between; overflow-x: auto; }
+      .set-picker button { min-height: 38px; padding: 0 10px; }
+      .live-workspace { grid-template-columns: minmax(240px, .8fr) minmax(390px, 1.2fr); }
+      .below-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+    }
+    @media (max-width: 700px) {
+      .app-header { flex-wrap: wrap; min-height: 62px; padding: 8px 12px; }
+      .brand { gap: 8px; font-size: 16px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .header-match { order: 3; flex-basis: 100%; justify-content: center; padding-bottom: 3px; }
+      .header-actions { margin-left: auto; }
+      .header-action { width: 40px; padding: 0; }
+      .header-action span { display: none; }
+      .new-match-button { padding: 0 9px; font-size: 10px; }
+      .side-nav { top: 84px; justify-content: space-around; height: 58px; padding: 5px 6px; }
+      .nav-link { width: 48px; min-height: 44px; }
+      .main-content { padding: 16px 12px 12px; }
+      .page-heading { gap: 10px; }
+      .page-heading h1 { font-size: 25px; }
+      .page-subtitle { font-size: 11px; }
+      .set-picker { gap: 2px; padding: 3px; }
+      .set-picker button { gap: 4px; padding: 0 8px; font-size: 11px; }
+      .scoreboard { margin-bottom: 12px; padding: 14px 12px 10px; }
+      .scoreboard-heading { align-items: flex-start; gap: 8px; padding-bottom: 11px; }
+      .scoreboard-heading h2 { font-size: 14px; }
+      .live-pill, .status-pill { min-height: 24px; padding: 0 7px; font-size: 8px; }
+      .score-core { min-height: 169px; grid-template-columns: minmax(0, 1fr) 55px minmax(0, 1fr); gap: 2px; padding: 11px 0; }
+      .score-team-name { max-width: 125px; font-size: 11px; }
+      .score-value { font-size: clamp(54px, 16vw, 74px); }
+      .score-actions { gap: 6px; }
+      .score-control { width: 43px; height: 42px; }
+      .score-middle { gap: 4px; font-size: 8px; }
+      .score-separator { font-size: 28px; }
+      .sets-won { flex-direction: row; gap: 4px; margin-top: 2px; }
+      .sets-won i, .sets-won b { display: none; }
+      .sets-won::after { content: "0–0"; color: #536271; font-size: 9px; font-weight: 700; letter-spacing: 0; }
+      .serve-strip { grid-template-columns: minmax(0, 1fr) auto; gap: 9px 12px; padding: 10px; }
+      .serve-info small, .rotation-info small { font-size: 8px; }
+      .serve-info strong { max-width: 120px; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+      .rotation-info { justify-items: end; }
+      .rotation-rail { grid-column: 1 / -1; justify-content: space-between; }
+      .rotation-rail button { min-width: 36px; flex: 1; height: 38px; }
+      .rotation-rail button.rotate-button { flex: 0 0 42px; }
+      .scoreboard-foot { flex-wrap: wrap; gap: 2px 9px; padding-top: 8px; font-size: 9px; }
+      .scoreboard-foot > span:first-child { flex-basis: 100%; }
+      .auto-rotate { font-size: 10px; }
+      .undo-button { margin-left: auto; font-size: 10px; }
+      .live-workspace, .below-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .players-panel, .skills-panel, .team-stats, .recent-events, .other-panel { padding: 14px 12px; }
+      .player-row { min-height: 50px; gap: 8px; }
+      .player-name { font-size: 12px; }
+      .panel-heading h2 { font-size: 16px; }
+      .button { min-height: 42px; padding: 0 10px; font-size: 11px; }
+      .skill-panel-heading { gap: 7px; }
+      .skill-panel-heading h2 { font-size: 15px; }
+      .mode-toggle { min-height: 39px; padding: 0 9px; font-size: 11px; }
+      .skill-groups { column-gap: 12px; }
+      .skill-row { min-height: 42px; grid-template-columns: 24px minmax(0, 1fr) 21px 38px; gap: 5px; }
+      .skill-add { width: 37px; height: 38px; }
+      .skill-label { font-size: 10px; }
+      .skill-group h3 { font-size: 11px; }
+      .player-summary { gap: 14px; padding: 8px; }
+      .player-summary > div span { font-size: 8px; }
+      .player-summary > div strong { font-size: 14px; }
+      .team-stat-grid { gap: 12px 8px; }
+      .team-stat-grid span { font-size: 9px; }
+      .team-stat-grid strong { font-size: 15px; }
+      .app-footer { flex-direction: column; gap: 5px; padding-top: 16px; }
+      .rotation-summary { gap: 7px; }
+      .rotation-callout { min-height: 103px; gap: 4px; padding: 11px 9px; border-radius: 8px; }
+      .rotation-callout span { font-size: 8px; letter-spacing: .04em; }
+      .rotation-callout strong { font-size: 24px; }
+      .rotation-callout small { font-size: 9px; }
+      .other-panel { padding: 13px 10px; }
+      .full-event-list li { min-height: 50px; grid-template-columns: 37px 38px 8px minmax(0, 1fr) 34px 43px; gap: 6px; }
+      .full-event-list .event-description { font-size: 10px; }
+      .history-set { min-height: 23px; font-size: 9px; }
+      .dialog-backdrop { align-items: end; padding: 0; }
+      dialog { width: 100%; max-height: 90vh; border-radius: 14px 14px 0 0; }
+      .dialog-content { padding: 14px 14px max(18px, env(safe-area-inset-bottom)); }
+      .dialog-actions .button { flex: 1; }
+    }
+    @media (max-width: 380px) {
+      .header-actions { gap: 4px; }
+      .new-match-button { min-height: 38px; padding: 0 7px; font-size: 9px; }
+      .header-action { width: 36px; min-height: 38px; }
+      .score-team-name { max-width: 103px; font-size: 10px; }
+      .score-control { width: 39px; }
+      .rotation-rail { gap: 3px; }
+      .rotation-rail button { min-width: 30px; padding: 0 3px; font-size: 10px; }
+      .skill-groups { column-gap: 8px; }
+      .skill-label { font-size: 9px; }
+      .skill-row { grid-template-columns: 22px minmax(0, 1fr) 18px 34px; gap: 4px; }
+      .skill-add { width: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">V</span><span>VolleyScout</span></div>
+    <div class="header-match"><strong id="headerHome">Aurora Volley</strong><span>vs</span><strong id="headerAway">Riviera Team</strong><small id="headerCompetition">Semifinale · Under 18</small></div>
+    <div class="header-actions">
+      <button class="header-action" type="button" data-action="edit-match" aria-label="Dati partita"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Dati partita</span></button>
+      <button class="header-action" type="button" data-action="export" aria-label="Esporta CSV"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Esporta CSV</span></button>
+      <button class="new-match-button" type="button" data-action="reset-demo">Ripristina demo</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav class="side-nav" aria-label="Navigazione principale">
+      <span class="nav-section">SQUADRA</span>
+      <button class="nav-link active" type="button" data-view="match" aria-label="Partita" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Partita</span></button>
+      <button class="nav-link" type="button" data-view="players" aria-label="Giocatrici"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Giocatrici</span></button>
+      <button class="nav-link" type="button" data-view="rotations" aria-label="Rotazioni"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg><span>Rotazioni</span></button>
+      <button class="nav-link" type="button" data-view="history" aria-label="Cronologia"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2"/></svg><span>Cronologia</span><span class="nav-count" id="navEventCount">0</span></button>
+      <div class="sidebar-bottom"><span class="side-label">STATO PARTITA</span><div class="sidebar-status"><i></i><span id="sidebarStatus">In corso</span></div><span class="sidebar-caption">Demo · dati temporanei</span></div>
+    </nav>
+
+    <main class="main-content">
+      <div class="demo-note" role="note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><strong>Demo interattiva.</strong> Puoi provare punteggio, fondamentali e cronologia. Le modifiche restano in memoria e si azzerano ricaricando la pagina.</span></div>
+
+      <section class="screen" id="screen-match">
+        <div class="page-heading">
+          <div><h1>Partita in corso</h1><p class="page-subtitle" id="matchSubtitle">Semifinale · Under 18</p></div>
+          <div class="set-picker" aria-label="Seleziona set">
+            <button type="button" data-action="set" data-set="total">Totale</button>
+            <button type="button" class="active" data-action="set" data-set="1">Set 1</button>
+            <button type="button" data-action="set" data-set="2">Set 2</button>
+            <button type="button" data-action="set" data-set="3">Set 3</button>
+            <button type="button" data-action="set" data-set="4">Set 4</button>
+            <button type="button" data-action="set" data-set="5">Set 5</button>
+          </div>
+        </div>
+
+        <section class="scoreboard panel" aria-label="Punteggio e rotazione">
+          <div class="scoreboard-heading"><h2><strong id="scoreHomeName">Aurora Volley</strong> <span>vs</span> <strong id="scoreAwayName">Riviera Team</strong></h2><span class="live-pill" id="setStatus"><i class="live-dot"></i> IN CORSO</span></div>
+          <div class="score-core">
+            <div class="team-score">
+              <span class="score-team-name" id="scoreHomeLabel">Aurora Volley</span><strong class="score-value" id="scoreHome">18</strong>
+              <div class="score-actions"><button class="score-control" type="button" data-action="score" data-side="home" data-delta="-1" aria-label="Togli un punto alla squadra di casa"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="score-control primary" type="button" data-action="score" data-side="home" aria-label="Aggiungi un punto alla squadra di casa"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+            </div>
+            <div class="score-middle"><span class="score-separator">:</span><span id="setLabel">SET 1</span><div class="sets-won" id="setsWon"></div></div>
+            <div class="team-score">
+              <span class="score-team-name" id="scoreAwayLabel">Riviera Team</span><strong class="score-value" id="scoreAway">16</strong>
+              <div class="score-actions"><button class="score-control" type="button" data-action="score" data-side="away" data-delta="-1" aria-label="Togli un punto alla squadra ospite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="score-control primary" type="button" data-action="score" data-side="away" aria-label="Aggiungi un punto alla squadra ospite"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+            </div>
+          </div>
+          <div class="serve-strip">
+            <div class="serve-info"><i class="live-dot"></i><span><small>AL SERVIZIO</small><strong id="serverName">Aurora Volley</strong></span></div>
+            <div class="rotation-info"><small>ROT. PALLEGGIATRICE</small><strong id="rotationName">P6</strong></div>
+            <div class="rotation-rail" id="rotationRail" aria-label="Imposta rotazione"></div>
+          </div>
+          <p class="inline-notice" id="notice" role="status" hidden></p>
+          <div class="scoreboard-foot"><span id="firstServer">Primo servizio: Aurora Volley</span><label class="auto-rotate"><input type="checkbox" id="autoRotate" checked> Rotazione automatica</label><button class="text-button undo-button" type="button" data-action="undo" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg>Annulla ultima azione</button></div>
+        </section>
+
+        <div class="live-workspace">
+          <section class="players-panel panel">
+            <div class="panel-heading"><h2>Giocatrici</h2><button class="button button-outline" type="button" data-action="formation"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM12 3v18M3 12h18M7 3v18M17 3v18"/></svg>Formazione</button></div>
+            <div class="player-list" id="playerList"></div>
+            <div class="players-panel-footer"><span>Tocca una giocatrice per registrare i fondamentali</span><button class="text-button" type="button" data-action="substitution">Gestisci cambi <span aria-hidden="true">→</span></button></div>
+          </section>
+          <section class="skills-panel panel">
+            <div class="panel-heading skill-panel-heading"><h2 id="selectedName">Seleziona una giocatrice</h2><button class="button mode-toggle" id="modeToggle" type="button" data-action="toggle-correction" aria-pressed="false">+ Registra</button></div>
+            <div id="playerSummary" class="player-summary"></div>
+            <div class="skill-groups" id="skillGroups"></div>
+            <p class="touch-hint">Tocca <strong>+</strong> per registrare. Attiva <strong>Correggi</strong> per sottrarre un’azione.</p>
+          </section>
+        </div>
+        <div class="below-grid">
+          <section class="team-stats panel"><div class="panel-heading"><h2>Totale squadra</h2><span class="stats-scope" id="teamScope">SET 1</span></div><div class="team-stat-grid" id="teamStats"></div></section>
+          <section class="recent-events panel"><div class="panel-heading"><h2>Ultimi eventi</h2><button class="text-button" type="button" data-action="undo" disabled>Annulla</button></div><ol class="event-list" id="recentEvents"></ol></section>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-players" hidden>
+        <div class="page-heading"><div><h1>Rosa giocatrici</h1><p class="page-subtitle">Statistiche dimostrative della partita</p></div></div>
+        <section class="other-panel panel"><div class="panel-heading"><h2 id="rosterHeading">Giocatrici</h2><span class="stats-scope">TOTALE PARTITA</span></div><div class="roster-table-wrap"><table><thead><tr><th>MAGLIA</th><th>NOME</th><th>RUOLO</th><th>PT+</th><th>ERR</th><th>+/−</th></tr></thead><tbody id="rosterRows"></tbody></table></div></section>
+      </section>
+      <section class="screen" id="screen-rotations" hidden>
+        <div class="page-heading"><div><h1>Statistiche rotazioni</h1><p class="page-subtitle">Punti e fondamentali per rotazione</p></div></div>
+        <div class="rotation-summary" id="rotationSummary"></div>
+        <section class="other-panel panel"><div class="panel-heading"><h2>Rendimento per rotazione</h2><span class="stats-scope" id="rotationScope">SET 1</span></div><div class="roster-table-wrap"><table class="rotation-table"><thead><tr><th>ROT.</th><th>PF</th><th>PS</th><th>SALDO</th><th>RIC. TOT</th><th>ATT. TOT</th><th>KILL%</th><th>SERV. ACE</th><th>MURO #</th></tr></thead><tbody id="rotationRows"></tbody></table></div></section>
+      </section>
+      <section class="screen" id="screen-history" hidden>
+        <div class="page-heading"><div><h1>Cronologia partita</h1><p class="page-subtitle">Eventi recenti, dal più nuovo al più vecchio</p></div></div>
+        <section class="other-panel panel"><div class="panel-heading"><h2 id="historyHeading">Eventi</h2><span class="stats-scope">DEMO</span></div><ol class="full-event-list" id="historyEvents"></ol></section>
+      </section>
+      <footer class="app-footer"><span>VolleyScout · Demo locale non sincronizzata</span><span>I nomi e i dati mostrati sono dimostrativi</span></footer>
+    </main>
+  </div>
+
+  <dialog id="matchDialog" aria-labelledby="matchDialogTitle">
+    <form class="dialog-content" id="matchForm">
+      <div class="dialog-heading"><h2 id="matchDialogTitle">Dati partita</h2><button class="button button-outline" type="button" data-action="close-dialog" aria-label="Chiudi">Chiudi</button></div>
+      <label class="dialog-field">Squadra casa<input name="home" required maxlength="35"></label>
+      <label class="dialog-field">Squadra ospite<input name="away" required maxlength="35"></label>
+      <label class="dialog-field">Competizione<input name="competition" maxlength="60"></label>
+      <div class="dialog-actions"><button class="button button-primary" type="submit">Salva dati</button></div>
+    </form>
+  </dialog>
+  <dialog id="formationDialog" aria-labelledby="formationTitle">
+    <form class="dialog-content" id="formationForm">
+      <div class="dialog-heading"><h2 id="formationTitle">Formazione dimostrativa</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
+      <p class="dialog-copy">Seleziona sei giocatrici per il sestetto. La rosa e la formazione sono solo dimostrative.</p>
+      <div class="dialog-player-list" id="formationPlayers"></div>
+      <label class="dialog-field">Rotazione iniziale<select name="rotation"></select></label>
+      <p class="form-error" id="formationError" hidden>Seleziona esattamente sei giocatrici.</p>
+      <div class="dialog-actions"><button class="button button-primary" type="submit">Applica formazione</button></div>
+    </form>
+  </dialog>
+  <dialog id="substitutionDialog" aria-labelledby="substitutionTitle">
+    <form class="dialog-content" id="substitutionForm">
+      <div class="dialog-heading"><h2 id="substitutionTitle">Sostituzione</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
+      <p class="dialog-copy">Prova un cambio tra il sestetto e la panchina. In questa demo il limite è di sei cambi regolari.</p>
+      <label class="dialog-field">Esce<select name="outgoing" required></select></label>
+      <label class="dialog-field">Entra<select name="incoming" required></select></label>
+      <p class="form-error" id="substitutionError" hidden></p>
+      <div class="dialog-actions"><button class="button button-primary" type="submit">Conferma cambio</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    'use strict';
+    const ROTATIONS = ['P1', 'P6', 'P5', 'P4', 'P3', 'P2'];
+    const SKILLS = [
+      { key: 's_ace', code: '#', label: 'Ace', group: 'Battuta', impact: 1 },
+      { key: 's_pos', code: '+', label: 'Positiva', group: 'Battuta', impact: 0 },
+      { key: 's_neu', code: '!', label: 'Neutra', group: 'Battuta', impact: 0 },
+      { key: 's_err', code: '=', label: 'Errore', group: 'Battuta', impact: -1 },
+      { key: 'r_perf', code: '#', label: 'Perfetta', group: 'Ricezione', impact: 0 },
+      { key: 'r_pos', code: '+', label: 'Positiva', group: 'Ricezione', impact: 0 },
+      { key: 'r_neg', code: '-', label: 'Negativa', group: 'Ricezione', impact: 0 },
+      { key: 'r_err', code: '=', label: 'Errore', group: 'Ricezione', impact: -1 },
+      { key: 'a_pto', code: '#', label: 'Punto', group: 'Attacco', impact: 1 },
+      { key: 'a_pos', code: '+', label: 'Positivo / difeso', group: 'Attacco', impact: 0 },
+      { key: 'a_mur', code: '/', label: 'Murato', group: 'Attacco', impact: -1 },
+      { key: 'a_err', code: '=', label: 'Errore', group: 'Attacco', impact: -1 },
+      { key: 'b_pto', code: '#', label: 'Punto', group: 'Muro', impact: 1 },
+      { key: 'b_pos', code: '+', label: 'Tocco', group: 'Muro', impact: 0 },
+      { key: 'b_err', code: '=', label: 'Errore', group: 'Muro', impact: -1 },
+      { key: 'd_pos', code: '+', label: 'Positiva', group: 'Difesa', impact: 0 },
+      { key: 'd_err', code: '=', label: 'Errore', group: 'Difesa', impact: -1 },
+    ];
+    const ROLE_NAMES = { P: 'Palleggiatrice', S: 'Schiacciatrice', C: 'Centrale', O: 'Opposto', L: 'Libero' };
+    const ICONS = {
+      plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',
+      undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2',
+      rotation: 'M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3',
+    };
+    const players = [
+      { id: 'g1', number: 3, name: 'Giulia Riva', role: 'P', onCourt: true },
+      { id: 'g2', number: 5, name: 'Arianna Conti', role: 'S', onCourt: true },
+      { id: 'g3', number: 7, name: 'Paola Moretti', role: 'O', onCourt: true },
+      { id: 'g4', number: 9, name: 'Martina Galli', role: 'C', onCourt: true },
+      { id: 'g5', number: 12, name: 'Elisa Neri', role: 'C', onCourt: true },
+      { id: 'g6', number: 14, name: 'Federica Sala', role: 'S', onCourt: true },
+      { id: 'g7', number: 2, name: 'Marta Valli', role: 'L', onCourt: false },
+      { id: 'g8', number: 8, name: 'Sofia Bassi', role: 'S', onCourt: false },
+    ];
+    const initialStats = {
+      g1: { s_ace: 1, s_pos: 2, s_neu: 1, s_err: 1, r_perf: 1, r_pos: 2, a_pto: 1, b_pto: 1 },
+      g2: { s_pos: 1, r_perf: 2, r_pos: 3, r_neg: 1, a_pto: 2, a_pos: 2, a_err: 1 },
+      g3: { s_ace: 1, s_err: 1, a_pto: 5, a_pos: 3, a_mur: 1, a_err: 1 },
+      g4: { r_pos: 1, a_pto: 1, b_pto: 2, b_pos: 1 },
+      g5: { r_perf: 1, r_neg: 1, a_pto: 2, a_pos: 1, b_pto: 1 },
+      g6: { s_pos: 2, r_perf: 1, r_pos: 2, d_pos: 2, d_err: 1, a_pto: 2 },
+      g7: { r_perf: 2, r_pos: 1, d_pos: 4, d_err: 1 },
+      g8: {},
+    };
+    const demoEvents = [
+      { id: 'e4', time: '15:42', kind: 'skill', description: 'Attacco punto · #7 Paola Moretti', score: '18-16', rotation: 'P6' },
+      { id: 'e3', time: '15:41', kind: 'skill', description: 'Ricezione positiva · #14 Federica Sala', score: '17-16', rotation: 'P6' },
+      { id: 'e2', time: '15:39', kind: 'score', description: 'Riviera Team +1 punto', score: '17-16', rotation: 'P6' },
+      { id: 'e1', time: '15:38', kind: 'skill', description: 'Muro punto · #9 Martina Galli', score: '17-15', rotation: 'P6' },
+    ];
+    function makeSet(homeScore = 0, awayScore = 0, rotation = 'P1', history = [], stats = {}) {
+      return {
+        homeScore, awayScore, startingServer: 'home', server: 'home', rotation,
+        currentCourt: players.filter((player) => player.onCourt).map((player) => player.id),
+        stats: structuredClone(stats), history: structuredClone(history), substitutions: 0,
+        rotationStats: Object.fromEntries(ROTATIONS.map((id) => [id, { pointsFor: 0, pointsAgainst: 0, stats: {} }])),
+      };
+    }
+    const setOne = makeSet(18, 16, 'P6', demoEvents, initialStats);
+    [[3, 4], [5, 3], [3, 3], [2, 2], [3, 2], [2, 2]].forEach(([forPoints, againstPoints], index) => {
+      const row = setOne.rotationStats[ROTATIONS[index]];
+      row.pointsFor = forPoints;
+      row.pointsAgainst = againstPoints;
+    });
+    const state = {
+      homeTeam: 'Aurora Volley',
+      awayTeam: 'Riviera Team',
+      competition: 'Semifinale · Under 18',
+      activeSet: 1,
+      lastActiveSet: 1,
+      activeView: 'match',
+      selectedPlayer: 'g3',
+      correctionMode: false,
+      autoRotate: true,
+      sets: { 1: setOne, 2: makeSet(21, 19, 'P1', [], initialStats), 3: makeSet(), 4: makeSet(), 5: makeSet() },
+    };
+    const undoStack = [];
+    const $ = (selector) => document.querySelector(selector);
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const icon = (name, size = 18) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+    const activeSet = () => state.sets[state.activeSet === 'total' ? state.lastActiveSet : state.activeSet];
+    const visibleSets = () => state.activeSet === 'total' ? Object.values(state.sets) : [activeSet()];
+    const allEvents = () => Object.entries(state.sets).flatMap(([setNumber, set]) => set.history.map((event) => ({ ...event, setNumber }))).sort((a, b) => b.id.localeCompare(a.id));
+    const scoreForDisplay = () => state.activeSet === 'total'
+      ? Object.values(state.sets).reduce((total, set) => ({ home: total.home + set.homeScore, away: total.away + set.awayScore }), { home: 0, away: 0 })
+      : { home: activeSet().homeScore, away: activeSet().awayScore };
+    const currentPlayer = () => players.find((player) => player.id === state.selectedPlayer) || players[0];
+    const emptyStats = () => Object.fromEntries(SKILLS.map(({ key }) => [key, 0]));
+    function statsFor(playerId, sets = visibleSets()) {
+      const result = emptyStats();
+      sets.forEach((set) => Object.entries(set.stats).forEach(([id, counts]) => {
+        if (id === playerId) Object.entries(counts).forEach(([key, count]) => { result[key] = (result[key] || 0) + count; });
+      }));
+      return result;
+    }
+    function totalStats() {
+      return players.reduce((total, player) => {
+        const counts = statsFor(player.id);
+        Object.keys(total).forEach((key) => { total[key] += counts[key] || 0; });
+        return total;
+      }, emptyStats());
+    }
+    function formulas(counts) {
+      const sum = (...keys) => keys.reduce((total, key) => total + (counts[key] || 0), 0);
+      const percent = (numerator, denominator) => denominator ? `${Math.round(numerator / denominator * 100)}%` : '—';
+      const serves = sum('s_ace', 's_pos', 's_neu', 's_err');
+      const receptions = sum('r_perf', 'r_pos', 'r_neg', 'r_err');
+      const attacks = sum('a_pto', 'a_pos', 'a_mur', 'a_err');
+      const points = sum('s_ace', 'a_pto', 'b_pto');
+      const errors = sum('s_err', 'r_err', 'a_mur', 'a_err', 'b_err', 'd_err');
+      return {
+        points, errors, plusMinus: points - errors,
+        serveEfficiency: percent(sum('s_ace') - sum('s_err'), serves),
+        receivePositive: percent(sum('r_perf', 'r_pos'), receptions),
+        attackKill: percent(sum('a_pto'), attacks),
+      };
+    }
+    function addEvent(kind, description) {
+      const set = activeSet();
+      set.history.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        time: new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' }).format(new Date()),
+        kind, description, score: `${set.homeScore}-${set.awayScore}`, rotation: set.rotation,
+      });
+      set.history = set.history.slice(0, 100);
+    }
+    function saveUndo() {
+      if (state.activeSet === 'total') return false;
+      undoStack.push({ setId: state.activeSet, snapshot: structuredClone(activeSet()) });
+      return true;
+    }
+    function addPoint(side) {
+      const set = activeSet();
+      const previousServer = set.server;
+      if (side === 'home') {
+        set.homeScore += 1;
+        set.rotationStats[set.rotation].pointsFor += 1;
+        if (previousServer === 'away' && state.autoRotate) set.rotation = ROTATIONS[(ROTATIONS.indexOf(set.rotation) + 1) % ROTATIONS.length];
+      } else {
+        set.awayScore += 1;
+        set.rotationStats[set.rotation].pointsAgainst += 1;
+      }
+      set.server = side;
+    }
+    function score(side, delta) {
+      const set = activeSet();
+      const field = side === 'home' ? 'homeScore' : 'awayScore';
+      if (state.activeSet === 'total') return showNotice('Il totale partita è in sola lettura. Seleziona un set.');
+      if (delta < 0 && set[field] === 0) return showNotice('Il punteggio non può scendere sotto zero.');
+      saveUndo();
+      if (delta > 0) addPoint(side);
+      else {
+        set[field] -= 1;
+        const rotationStats = set.rotationStats[set.rotation];
+        const key = side === 'home' ? 'pointsFor' : 'pointsAgainst';
+        rotationStats[key] = Math.max(0, rotationStats[key] - 1);
+      }
+      addEvent('score', `${side === 'home' ? state.homeTeam : state.awayTeam} ${delta > 0 ? '+1 punto' : '−1 punto'}`);
+      clearNotice();
+      render();
+    }
+    function recordSkill(skillKey) {
+      if (state.activeSet === 'total') return showNotice('Seleziona un set per registrare un fondamentale.');
+      const player = currentPlayer();
+      const skill = SKILLS.find((item) => item.key === skillKey);
+      if (!skill) return;
+      const set = activeSet();
+      const rotation = set.rotation;
+      const counts = set.stats[player.id] || (set.stats[player.id] = {});
+      const delta = state.correctionMode ? -1 : 1;
+      if (delta < 0 && !counts[skill.key]) return showNotice(`${player.name}: il contatore è già a zero.`);
+      const scoreSide = skill.impact > 0 ? 'home' : 'away';
+      const scoreField = scoreSide === 'home' ? 'homeScore' : 'awayScore';
+      if (delta < 0 && skill.impact && set[scoreField] === 0) return showNotice('La correzione non è possibile: il punteggio è già a zero.');
+      saveUndo();
+      counts[skill.key] = (counts[skill.key] || 0) + delta;
+      set.rotationStats[rotation].stats[skill.key] = Math.max(0, (set.rotationStats[rotation].stats[skill.key] || 0) + delta);
+      if (skill.impact) {
+        if (delta > 0) addPoint(scoreSide);
+        else {
+          set[scoreField] -= 1;
+          const pointKey = scoreSide === 'home' ? 'pointsFor' : 'pointsAgainst';
+          set.rotationStats[rotation][pointKey] = Math.max(0, set.rotationStats[rotation][pointKey] - 1);
+        }
+      }
+      addEvent('skill', `${skill.group} ${skill.code} · #${player.number} ${player.name}`);
+      clearNotice();
+      render();
+    }
+    function showNotice(message) {
+      const notice = $('#notice');
+      notice.textContent = message;
+      notice.hidden = false;
+    }
+    function clearNotice() { $('#notice').hidden = true; }
+    function setWon(set, number) {
+      const target = number === 5 ? 15 : 25;
+      return Math.max(set.homeScore, set.awayScore) >= target && Math.abs(set.homeScore - set.awayScore) >= 2;
+    }
+    function setsWon(side) {
+      return Object.entries(state.sets).filter(([number, set]) => setWon(set, Number(number)) && set[side === 'home' ? 'homeScore' : 'awayScore'] > set[side === 'home' ? 'awayScore' : 'homeScore']).length;
+    }
+    function renderSetPicker() {
+      document.querySelectorAll('[data-action="set"]').forEach((button) => {
+        const value = button.dataset.set === 'total' ? 'total' : Number(button.dataset.set);
+        button.classList.toggle('active', value === state.activeSet);
+        if (value !== 'total') {
+          const set = state.sets[value];
+          const score = set.homeScore + set.awayScore > 0 ? `${set.homeScore}-${set.awayScore}` : '';
+          button.innerHTML = `Set ${value}${score ? `<small>${score}</small>` : ''}`;
+        }
+      });
+    }
+    function renderScoreboard() {
+      const display = scoreForDisplay();
+      const set = activeSet();
+      const readOnly = state.activeSet === 'total';
+      const setNumber = readOnly ? state.lastActiveSet : state.activeSet;
+      $('#scoreHomeName').textContent = state.homeTeam;
+      $('#scoreAwayName').textContent = state.awayTeam;
+      $('#scoreHomeLabel').textContent = state.homeTeam;
+      $('#scoreAwayLabel').textContent = state.awayTeam;
+      $('#scoreHome').textContent = display.home;
+      $('#scoreAway').textContent = display.away;
+      $('#setLabel').textContent = readOnly ? 'SET TOT.' : `SET ${setNumber}`;
+      $('#setsWon').innerHTML = `<b>${escapeHtml(state.homeTeam)} <strong>${setsWon('home')}</strong></b><i></i><b>${escapeHtml(state.awayTeam)} <strong>${setsWon('away')}</strong></b>`;
+      const status = $('#setStatus');
+      const completed = !readOnly && setWon(set, Number(setNumber));
+      status.className = completed ? 'status-pill' : readOnly ? 'status-pill' : 'live-pill';
+      status.innerHTML = completed ? 'SET CONCLUSO' : readOnly ? 'RIEPILOGO' : '<i class="live-dot"></i> IN CORSO';
+      $('#serverName').textContent = set.server === 'home' ? state.homeTeam : state.awayTeam;
+      $('#rotationName').textContent = set.rotation;
+      $('#firstServer').textContent = `Primo servizio: ${set.startingServer === 'home' ? state.homeTeam : state.awayTeam}`;
+      $('#autoRotate').checked = state.autoRotate;
+      document.querySelectorAll('[data-action="score"]').forEach((button) => {
+        const side = button.dataset.side;
+        const delta = Number(button.dataset.delta || 1);
+        button.disabled = readOnly || (delta < 0 && set[side === 'home' ? 'homeScore' : 'awayScore'] === 0);
+      });
+      $('.undo-button').disabled = readOnly || undoStack.length === 0;
+      document.querySelectorAll('[data-action="undo"]').forEach((button) => { button.disabled = readOnly || undoStack.length === 0; });
+      $('#autoRotate').disabled = readOnly;
+      $('#rotationRail').innerHTML = ROTATIONS.map((rotation) => `<button type="button" data-action="rotation" data-rotation="${rotation}" class="${rotation === set.rotation ? 'active' : ''}" ${readOnly ? 'disabled' : ''}>${rotation}</button>`).join('') +
+        `<button type="button" class="rotate-button" data-action="next-rotation" aria-label="Avanza rotazione" ${readOnly ? 'disabled' : ''}>${icon('rotation')}</button>`;
+      $('#teamScope').textContent = readOnly ? 'TOTALE PARTITA' : `SET ${setNumber}`;
+      $('#rotationScope').textContent = readOnly ? 'TOTALE PARTITA' : `SET ${setNumber}`;
+    }
+    function renderPlayers() {
+      const set = activeSet();
+      const court = players.filter((player) => set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
+      const bench = players.filter((player) => !set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
+      const row = (player, isBench) => {
+        const counts = statsFor(player.id);
+        const points = counts.s_ace + counts.a_pto + counts.b_pto;
+        return `<button type="button" class="player-row ${state.selectedPlayer === player.id ? 'selected' : ''} ${isBench ? 'bench-player' : ''}" data-action="select-player" data-player="${player.id}" aria-pressed="${state.selectedPlayer === player.id}">
+          <span class="jersey">${player.number}</span><span class="player-name">${escapeHtml(player.name)}</span><span class="role-badge role-${player.role.toLowerCase()}">${player.role}</span>${player.role === 'L' ? '<span class="libero-tag">L</span>' : '<span></span>'}<span class="player-points">${points}<small>PT</small></span></button>`;
+      };
+      $('#playerList').innerHTML = `<div class="player-list-label"><span>IN CAMPO · ${court.length}/6</span><span>RUOLO</span></div>${court.map((player) => row(player, false)).join('')}${bench.length ? `<div class="player-list-label bench-label"><span>PANCHINA · ${bench.length}</span><span>RUOLO</span></div>${bench.map((player) => row(player, true)).join('')}` : ''}`;
+      const player = currentPlayer();
+      $('#selectedName').innerHTML = `<span class="selected-jersey">#${player.number}</span> ${escapeHtml(player.name)}`;
+      const playerStats = statsFor(player.id);
+      const derived = formulas(playerStats);
+      $('#playerSummary').innerHTML = `<div><span>PT+</span><strong>${derived.points}</strong></div><div><span>ERR</span><strong>${derived.errors}</strong></div><div><span>+/−</span><strong class="${derived.plusMinus >= 0 ? 'positive' : 'negative'}">${derived.plusMinus > 0 ? '+' : ''}${derived.plusMinus}</strong></div><span class="role-badge role-${player.role.toLowerCase()}">${ROLE_NAMES[player.role]}</span>`;
+      const toggle = $('#modeToggle');
+      toggle.classList.toggle('active', state.correctionMode);
+      toggle.setAttribute('aria-pressed', String(state.correctionMode));
+      toggle.textContent = state.correctionMode ? '− Correggi' : '+ Registra';
+      toggle.disabled = state.activeSet === 'total';
+      $('#skillGroups').innerHTML = ['Battuta', 'Ricezione', 'Attacco', 'Muro', 'Difesa'].map((group) => `<section class="skill-group"><h3>${group}</h3><div class="skill-list">${SKILLS.filter((skill) => skill.group === group).map((skill) => {
+        const count = playerStats[skill.key] || 0;
+        const codeStyle = skill.impact > 0 ? 'good' : skill.impact < 0 ? 'bad' : '';
+        return `<div class="skill-row"><span class="skill-code ${codeStyle}">${skill.code}</span><span class="skill-label">${skill.label}</span><strong class="skill-count">${count}</strong><button class="skill-add ${state.correctionMode ? 'correction' : ''}" type="button" data-action="skill" data-skill="${skill.key}" aria-label="${state.correctionMode ? 'Correggi' : 'Registra'} ${skill.label} ${group}" ${state.activeSet === 'total' ? 'disabled' : ''}>${icon(state.correctionMode ? 'minus' : 'plus')}</button></div>`;
+      }).join('')}</div></section>`).join('');
+      const total = totalStats();
+      const team = formulas(total);
+      $('#teamStats').innerHTML = [
+        ['Battuta eff.', team.serveEfficiency], ['Ricezione +', team.receivePositive], ['Attacco kill', team.attackKill],
+        ['Muro punto', total.b_pto], ['Punti vinti', team.points], ['Errori diretti', team.errors],
+      ].map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('');
+    }
+    function eventRow(event, full = false) {
+      return `<li>${full ? `<span class="history-set">S${event.setNumber}</span>` : ''}<time>${escapeHtml(event.time)}</time><span class="event-marker ${event.kind}"></span><span class="event-description">${escapeHtml(event.description)}</span>${full ? `<span class="history-rotation">${event.rotation}</span>` : ''}<strong class="event-score">${escapeHtml(event.score)}</strong></li>`;
+    }
+    function renderEvents() {
+      const events = allEvents();
+      $('#recentEvents').innerHTML = events.length ? events.slice(0, 5).map((event) => eventRow(event)).join('') : '<li class="empty-state">Gli eventi registrati appariranno qui.</li>';
+      $('#historyEvents').innerHTML = events.length ? events.map((event) => eventRow(event, true)).join('') : '<li class="empty-state"><h2>Nessun evento registrato</h2><p>Segna un punto o un fondamentale: la cronologia apparirà qui.</p></li>';
+      $('#historyHeading').textContent = `${events.length} eventi`;
+      $('#navEventCount').textContent = events.length;
+      $('#navEventCount').hidden = events.length === 0;
+      $('#sidebarStatus').textContent = Object.values(state.sets).some((set) => set.homeScore + set.awayScore > 0) ? 'Live' : 'Pronta';
+    }
+    function aggregateRotations() {
+      return ROTATIONS.map((rotation) => {
+        const result = { rotation, pointsFor: 0, pointsAgainst: 0, stats: emptyStats() };
+        visibleSets().forEach((set) => {
+          const row = set.rotationStats[rotation];
+          result.pointsFor += row.pointsFor;
+          result.pointsAgainst += row.pointsAgainst;
+          Object.entries(row.stats).forEach(([key, value]) => { result.stats[key] = (result.stats[key] || 0) + value; });
+        });
+        result.differential = result.pointsFor - result.pointsAgainst;
+        return result;
+      });
+    }
+    function renderOtherViews() {
+      const total = players.reduce((result, player) => {
+        const counts = statsFor(player.id, Object.values(state.sets));
+        result[player.id] = counts;
+        return result;
+      }, {});
+      $('#rosterHeading').textContent = `${players.length} giocatrici`;
+      $('#rosterRows').innerHTML = players.slice().sort((a, b) => a.number - b.number).map((player) => {
+        const derived = formulas(total[player.id]);
+        return `<tr><td>#${player.number}</td><td>${escapeHtml(player.name)}</td><td>${ROLE_NAMES[player.role]}</td><td>${derived.points}</td><td>${derived.errors}</td><td class="${derived.plusMinus >= 0 ? 'stat-positive' : 'stat-negative'}">${derived.plusMinus > 0 ? '+' : ''}${derived.plusMinus}</td></tr>`;
+      }).join('');
+      const rows = aggregateRotations();
+      const eligible = rows.filter((row) => row.pointsFor + row.pointsAgainst > 0 || Object.values(row.stats).some((value) => value > 0));
+      const top = eligible.slice().sort((a, b) => b.differential - a.differential)[0];
+      const low = eligible.slice().sort((a, b) => a.differential - b.differential)[0];
+      const current = activeSet().rotation;
+      $('#rotationSummary').innerHTML = [
+        ['PIÙ PRODUTTIVA', top?.rotation || '—', top ? `Saldo ${top.differential > 0 ? '+' : ''}${top.differential}` : 'Ancora nessun dato', ''],
+        ['PIÙ CRITICA', low?.rotation || '—', low ? `Saldo ${low.differential}` : 'Ancora nessun dato', ''],
+        ['ROT. ATTUALE', current, state.activeSet === 'total' ? 'Totale partita' : `Set ${state.activeSet}`, 'current'],
+      ].map(([label, value, caption, cls]) => `<div class="rotation-callout ${cls}"><span>${label}</span><strong>${value}</strong><small>${caption}</small></div>`).join('');
+      $('#rotationRows').innerHTML = rows.map((row) => {
+        const derived = formulas(row.stats);
+        return `<tr class="${row.rotation === current ? 'current-row' : ''}"><th>${row.rotation}${row.rotation === current ? '<span class="current-tag">ORA</span>' : ''}</th><td>${row.pointsFor}</td><td>${row.pointsAgainst}</td><td class="${row.differential > 0 ? 'stat-positive' : row.differential < 0 ? 'stat-negative' : ''}">${row.differential > 0 ? '+' : ''}${row.differential}</td><td>${(row.stats.r_perf || 0) + (row.stats.r_pos || 0) + (row.stats.r_neg || 0) + (row.stats.r_err || 0)}</td><td>${(row.stats.a_pto || 0) + (row.stats.a_pos || 0) + (row.stats.a_mur || 0) + (row.stats.a_err || 0)}</td><td>${derived.attackKill}</td><td>${row.stats.s_ace || 0}</td><td>${row.stats.b_pto || 0}</td></tr>`;
+      }).join('');
+    }
+    function render() {
+      $('#headerHome').textContent = state.homeTeam;
+      $('#headerAway').textContent = state.awayTeam;
+      $('#headerCompetition').textContent = state.competition || 'Partita dimostrativa';
+      $('#matchSubtitle').textContent = state.competition || 'Partita dimostrativa';
+      document.querySelectorAll('[data-view]').forEach((button) => {
+        const active = button.dataset.view === state.activeView;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('.screen').forEach((screen) => { screen.hidden = screen.id !== `screen-${state.activeView}`; });
+      renderSetPicker();
+      renderScoreboard();
+      renderPlayers();
+      renderEvents();
+      renderOtherViews();
+    }
+    function exportCsv() {
+      const headers = ['Numero', 'Giocatrice', 'Ruolo', 'PT+', 'ERR', '+/-', ...SKILLS.map((skill) => `${skill.group} ${skill.label}`)];
+      const rows = [headers, ...players.slice().sort((a, b) => a.number - b.number).map((player) => {
+        const counts = statsFor(player.id, Object.values(state.sets));
+        const derived = formulas(counts);
+        return [player.number, player.name, player.role, derived.points, derived.errors, derived.plusMinus, ...SKILLS.map((skill) => counts[skill.key] || 0)];
+      })];
+      const csv = '\uFEFF' + rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `VolleyScout_demo_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function openMatchDialog() {
+      const form = $('#matchForm');
+      form.elements.home.value = state.homeTeam;
+      form.elements.away.value = state.awayTeam;
+      form.elements.competition.value = state.competition;
+      $('#matchDialog').showModal();
+    }
+    function openFormationDialog() {
+      const set = activeSet();
+      $('#formationPlayers').innerHTML = players.map((player) => `<label class="dialog-player"><input type="checkbox" name="starter" value="${player.id}" ${set.currentCourt.includes(player.id) ? 'checked' : ''}><span class="jersey">${player.number}</span><span class="player-name">${escapeHtml(player.name)}</span><span class="role-badge role-${player.role.toLowerCase()}">${player.role}</span></label>`).join('');
+      $('#formationForm').elements.rotation.innerHTML = ROTATIONS.map((rotation) => `<option value="${rotation}" ${rotation === set.rotation ? 'selected' : ''}>${rotation}</option>`).join('');
+      $('#formationError').hidden = true;
+      $('#formationDialog').showModal();
+    }
+    function openSubstitutionDialog() {
+      const set = activeSet();
+      const outgoing = players.filter((player) => set.currentCourt.includes(player.id));
+      const incoming = players.filter((player) => !set.currentCourt.includes(player.id));
+      $('#substitutionForm').elements.outgoing.innerHTML = outgoing.map((player) => `<option value="${player.id}">#${player.number} ${escapeHtml(player.name)} · ${player.role}</option>`).join('');
+      $('#substitutionForm').elements.incoming.innerHTML = incoming.map((player) => `<option value="${player.id}">#${player.number} ${escapeHtml(player.name)} · ${player.role}</option>`).join('');
+      $('#substitutionError').hidden = outgoing.length === 0 || incoming.length === 0;
+      $('#substitutionError').textContent = outgoing.length && incoming.length ? '' : 'Servono almeno una giocatrice in campo e una in panchina.';
+      $('#substitutionDialog').showModal();
+    }
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.view) {
+        state.activeView = button.dataset.view;
+        render();
+        return;
+      }
+      const action = button.dataset.action;
+      if (!action) return;
+      if (action === 'set') {
+        state.activeSet = button.dataset.set === 'total' ? 'total' : Number(button.dataset.set);
+        if (state.activeSet !== 'total') state.lastActiveSet = state.activeSet;
+        clearNotice();
+        render();
+      } else if (action === 'select-player') {
+        state.selectedPlayer = button.dataset.player;
+        render();
+      } else if (action === 'score') {
+        score(button.dataset.side, Number(button.dataset.delta || 1));
+      } else if (action === 'skill') {
+        recordSkill(button.dataset.skill);
+      } else if (action === 'toggle-correction') {
+        state.correctionMode = !state.correctionMode;
+        render();
+      } else if (action === 'undo') {
+        const previous = undoStack.pop();
+        if (previous) {
+          state.sets[previous.setId] = previous.snapshot;
+          state.activeSet = previous.setId;
+          clearNotice();
+          render();
+        }
+      } else if (action === 'rotation' || action === 'next-rotation') {
+        if (state.activeSet === 'total') return showNotice('Seleziona un set per modificare la rotazione.');
+        saveUndo();
+        const set = activeSet();
+        const next = action === 'rotation' ? button.dataset.rotation : ROTATIONS[(ROTATIONS.indexOf(set.rotation) + 1) % ROTATIONS.length];
+        set.rotation = next;
+        addEvent('rotation', `Rotazione impostata su ${next}`);
+        render();
+      } else if (action === 'edit-match') {
+        openMatchDialog();
+      } else if (action === 'formation') {
+        if (state.activeSet === 'total') return showNotice('Seleziona un set per modificare la formazione.');
+        openFormationDialog();
+      } else if (action === 'substitution') {
+        if (state.activeSet === 'total') return showNotice('Seleziona un set per registrare un cambio.');
+        openSubstitutionDialog();
+      } else if (action === 'export') {
+        exportCsv();
+      } else if (action === 'reset-demo') {
+        if (confirm('Ripristinare i dati iniziali della demo?')) location.reload();
+      } else if (action === 'close-dialog') {
+        button.closest('dialog').close();
+      }
+    });
+    $('#autoRotate').addEventListener('change', (event) => {
+      state.autoRotate = event.target.checked;
+    });
+    $('#matchForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      state.homeTeam = form.elements.home.value.trim() || state.homeTeam;
+      state.awayTeam = form.elements.away.value.trim() || state.awayTeam;
+      state.competition = form.elements.competition.value.trim();
+      $('#matchDialog').close();
+      render();
+    });
+    $('#formationForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const selected = [...event.currentTarget.querySelectorAll('[name="starter"]:checked')].map((input) => input.value);
+      if (selected.length !== 6) {
+        $('#formationError').hidden = false;
+        return;
+      }
+      saveUndo();
+      const set = activeSet();
+      set.currentCourt = selected;
+      set.rotation = event.currentTarget.elements.rotation.value;
+      players.forEach((player) => { player.onCourt = selected.includes(player.id); });
+      addEvent('rotation', 'Formazione dimostrativa aggiornata');
+      $('#formationDialog').close();
+      render();
+    });
+    $('#substitutionForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const outId = form.elements.outgoing.value;
+      const inId = form.elements.incoming.value;
+      const out = players.find((player) => player.id === outId);
+      const incoming = players.find((player) => player.id === inId);
+      if (!out || !incoming || !activeSet().currentCourt.includes(outId) || activeSet().currentCourt.includes(inId)) {
+        $('#substitutionError').textContent = 'Seleziona una giocatrice in campo e una in panchina.';
+        $('#substitutionError').hidden = false;
+        return;
+      }
+      if (activeSet().substitutions >= 6 && out.role !== 'L' && incoming.role !== 'L') {
+        $('#substitutionError').textContent = 'Limite dimostrativo di sei cambi regolari raggiunto.';
+        $('#substitutionError').hidden = false;
+        return;
+      }
+      saveUndo();
+      activeSet().currentCourt = activeSet().currentCourt.map((id) => id === outId ? inId : id);
+      activeSet().substitutions += out.role === 'L' || incoming.role === 'L' ? 0 : 1;
+      players.forEach((player) => { player.onCourt = activeSet().currentCourt.includes(player.id); });
+      state.selectedPlayer = inId;
+      addEvent('substitution', `Cambio · #${out.number} ${out.name} / #${incoming.number} ${incoming.name}`);
+      $('#substitutionDialog').close();
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
