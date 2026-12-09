@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Single-file HTML/CSS/JS (demo-volleyscout-diretta.html), installable as an offline PWA (manifest.webmanifest, sw.js). The earlier React version in app/ was removed once the HTML version covered roster and libero management.
+Single-file HTML/CSS/JS (index.html), installable as an offline PWA (manifest.webmanifest, sw.js). The earlier React version in app/ was removed once the HTML version covered roster and libero management.
 
 ## Users
 

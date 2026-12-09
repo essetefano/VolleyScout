@@ -4,7 +4,7 @@
   "description": "Scout statistico della partita: punteggio, rotazioni e fondamentali, anche offline.",
   "lang": "it",
   "id": "./demo-volleyscout-diretta.html",
-  "start_url": "./demo-volleyscout-diretta.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
