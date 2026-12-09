@@ -73,6 +73,9 @@
     }
     .header-action:hover { border-color: #8392a0; background: #253546; }
     .reset-button:hover { border-color: #e0868c; color: #fff; background: #5a2a31; }
+    .header-action[data-action="guide"] { width: 44px; padding: 0; }
+    .header-action[data-action="guide"] span { display: none; }
+    @media (max-width: 1279px) { .app-header { gap: 14px; } .tab { padding: 0 11px; } }
 
     .main-content { width: 100%; max-width: 1760px; margin: 0 auto; padding: 16px 24px 16px; }
     .demo-note {
@@ -377,6 +380,19 @@
     .dialog-heading h2 { margin: 0; color: #1d2d3c; font-size: 18px; }
     .dialog-content { display: grid; gap: 14px; padding: 0 0 19px; }
     .dialog-content > :not(.dialog-heading) { margin-right: 19px; margin-left: 19px; }
+    /* Guida rapida */
+    dialog.guide-dialog { width: min(680px, calc(100% - 24px)); }
+    .guide-dialog .dialog-heading h2 { font-size: 23px; letter-spacing: -.02em; }
+    .guide { display: grid; gap: 18px; }
+    .guide section { display: grid; gap: 8px; }
+    .guide h3 { display: flex; align-items: center; gap: 10px; margin: 0; color: #1d2d3c; font-size: 19px; font-weight: 750; }
+    .guide-n { display: inline-grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 50%; color: #fff; background: var(--ink); font-size: 13px; font-weight: 800; }
+    .guide ul { display: grid; gap: 7px; margin: 0; padding: 0 0 0 36px; color: #33445a; font-size: 15px; line-height: 1.45; }
+    .guide li::marker { color: #8a99a7; }
+    .guide b { color: #1d2d3c; }
+    .guide-chip { display: inline-block; padding: 1px 8px; border: 1px dashed #5d7389; border-radius: 10px; color: #3d5166; font-size: 11px; font-weight: 800; letter-spacing: .04em; vertical-align: 1px; }
+    .note-link { min-height: 32px; margin: 0 2px; padding: 0 4px; border: 0; color: #1b4eae; background: transparent; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .note-link:hover { color: #0f3a8a; }
     .dialog-copy { margin: 0; color: #46566a; font-size: 14px; line-height: 1.5; }
     .dialog-field { display: grid; gap: 6px; color: #2d4053; font-size: 13px; font-weight: 700; }
     .dialog-field input, .dialog-field select { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #c3ced8; border-radius: 9px; color: #263747; background: #fff; font-size: 15px; }
@@ -490,6 +506,7 @@
     </nav>
     <div class="header-actions">
       <span class="offline-pill" id="offlinePill" role="status" hidden>Offline<span class="hide-sm">&nbsp;· dati sul dispositivo</span></span>
+      <button class="header-action" type="button" data-action="guide" data-icon="help" aria-label="Guida rapida" title="Guida rapida"><span>Guida</span></button>
       <button class="header-action" type="button" data-action="edit-match" data-icon="edit" aria-label="Dati partita"><span>Dati partita</span></button>
       <button class="header-action" type="button" data-action="export" data-icon="download" aria-label="Esporta CSV"><span>Esporta CSV</span></button>
       <button class="reset-button" type="button" data-action="new-match"><span>Nuova<span class="hide-sm"> partita</span></span></button>
@@ -498,7 +515,7 @@
 
   <main class="main-content">
     <section class="screen" id="screen-match">
-      <div class="demo-note" id="demoNote" role="note"><span data-icon="info"></span><span><strong>Registrazione diretta.</strong> Ogni giocatrice ha i suoi pulsanti sempre pronti: un solo tocco registra il fondamentale. I dati restano salvati su questo dispositivo, anche offline.</span><button class="note-close" type="button" data-action="dismiss-note" data-icon="cross" aria-label="Chiudi la nota"></button></div>
+      <div class="demo-note" id="demoNote" role="note"><span data-icon="info"></span><span><strong>Registrazione diretta.</strong> <button class="note-link" type="button" data-action="guide">Come si usa</button> Ogni giocatrice ha i suoi pulsanti sempre pronti: un solo tocco registra il fondamentale. I dati restano salvati su questo dispositivo, anche offline.</span><button class="note-close" type="button" data-action="dismiss-note" data-icon="cross" aria-label="Chiudi la nota"></button></div>
       <div class="page-heading">
         <div><h1>Partita in corso</h1><p class="page-subtitle" id="matchSubtitle"></p></div>
         <div class="set-picker" aria-label="Seleziona set">
@@ -624,6 +641,61 @@
       <div class="dialog-actions"><button class="button button-primary" type="submit">Applica formazione</button></div>
     </form>
   </dialog>
+  <dialog id="guideDialog" class="guide-dialog" aria-labelledby="guideTitle">
+    <div class="dialog-content">
+      <div class="dialog-heading"><h2 id="guideTitle">Guida rapida</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
+      <div class="guide">
+        <section>
+          <h3><span class="guide-n">1</span>Prima della partita</h3>
+          <ul>
+            <li><b>Giocatrici</b>: controlla la rosa. Aggiungi, modifica numero, nome e ruolo, oppure rimuovi chi non c’è.</li>
+            <li><b>Dati partita</b>: nomi delle due squadre e competizione.</li>
+            <li><b>Formazione</b> (sotto il tabellone): scegli le sei titolari, fino a due liberi e la posizione della palleggiatrice.</li>
+            <li><b>Chi batte</b>: tocca l’etichetta tratteggiata <span class="guide-chip">BATTE</span> della squadra che serve per prima.</li>
+          </ul>
+        </section>
+        <section>
+          <h3><span class="guide-n">2</span>Durante il set</h3>
+          <ul>
+            <li><b>Un tocco = un’azione.</b> Ogni giocatrice ha i suoi pulsanti: tocca l’esito del fondamentale (battuta, ricezione, attacco, muro, difesa).</li>
+            <li><b>Colori</b>: verde = punto nostro, rosso = punto avversario, blu = positivo, verde acqua = perfetta, ambra = negativo, grigio = neutro.</li>
+            <li><b>Punteggio automatico</b>: ace, punti ed errori aggiornano il tabellone da soli. Per un punto senza fondamentale usa <b>+</b> e <b>−</b> sul tabellone.</li>
+            <li><b>Battuta e rotazione</b>: passano da sole a chi vince il punto. Se serve, tocca <span class="guide-chip">BATTE</span> o la posizione <b>P1–P6</b> per correggere.</li>
+            <li><b>Cambi</b>: massimo sei regolari per set; gli scambi con il libero non contano.</li>
+          </ul>
+        </section>
+        <section>
+          <h3><span class="guide-n">3</span>Se sbagli</h3>
+          <ul>
+            <li><b>Annulla</b> toglie l’ultima azione, anche più volte di seguito.</li>
+            <li><b>Correggi</b>: attiva la modalità e tocca un esito per togliere un’azione registrata prima. Torna su <b>Registra</b> per continuare.</li>
+          </ul>
+        </section>
+        <section>
+          <h3><span class="guide-n">4</span>Set e statistiche</h3>
+          <ul>
+            <li>Passa da un set all’altro con i pulsanti <b>Set 1–5</b>. <b>Totale</b> mostra la partita intera, in sola lettura.</li>
+            <li><b>Giocatrici</b>, <b>Rotazioni</b> e <b>Cronologia</b> riassumono statistiche, rendimento per rotazione ed eventi.</li>
+          </ul>
+        </section>
+        <section>
+          <h3><span class="guide-n">5</span>Fine partita</h3>
+          <ul>
+            <li><b>Esporta CSV</b>: scarica le statistiche (si apre in Excel). Fallo sempre: è la copia di sicurezza.</li>
+            <li><b>Nuova partita</b>: azzera punteggi ed eventi, tiene squadre e rosa.</li>
+          </ul>
+        </section>
+        <section>
+          <h3><span class="guide-n">6</span>Offline e installazione</h3>
+          <ul>
+            <li>Tutto si salva da solo su questo dispositivo: puoi chiudere l’app o restare senza rete senza perdere nulla.</li>
+            <li><b>Su iPad</b>: in Safari tocca Condividi → <b>Aggiungi alla schermata Home</b>. Aprila una volta con internet, poi funziona anche in palestra senza rete.</li>
+            <li>I dati restano solo su questo tablet e non si sincronizzano con altri dispositivi.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </dialog>
   <dialog id="substitutionDialog" aria-labelledby="substitutionTitle">
     <form class="dialog-content" id="substitutionForm">
       <div class="dialog-heading"><h2 id="substitutionTitle">Sostituzione</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
@@ -651,6 +723,7 @@
       edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
       info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+      help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4M12 17h.01"/>',
       history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2"/>',
       court: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7.5 5v14M16.5 5v14"/>',
       jersey: '<path d="M9 3 3 6l2 4 3-1v12h8V9l3 1 2-4-6-3a3 3 0 0 1-6 0Z"/>',
@@ -1389,6 +1462,7 @@
       else if (action === 'export') exportCsv();
       else if (action === 'new-match') { if (confirm('Iniziare una nuova partita? Punteggi, statistiche ed eventi di questa partita verranno cancellati da questo dispositivo. Esporta prima il CSV se ti serve.')) { newMatch(); clearNotice(); render(); } }
       else if (action === 'remove-player') removePlayer(button.dataset.player);
+      else if (action === 'guide') $('#guideDialog').showModal();
       else if (action === 'close-dialog') button.closest('dialog').close();
     });
     $('#autoRotate').addEventListener('change', (event) => { state.autoRotate = event.target.checked; saveState(); });
