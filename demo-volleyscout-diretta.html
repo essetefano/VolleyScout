@@ -2,20 +2,28 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172432">
   <meta name="description" content="Demo 2 di VolleyScout: registrazione diretta dei fondamentali, senza selezionare la giocatrice.">
   <title>VolleyScout — Demo 2 · Registrazione diretta</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VolleyScout">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     :root {
       color-scheme: light;
-      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      /* Font di sistema: SF su iPad/iPhone, Segoe su Windows, Roboto su Android. Nessun download, funziona offline. */
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       --ink: #172432;
       --ink-2: #223446;
-      --muted: #5b6977;
+      --muted: #47535f;
       --line: #dce2e7;
       --canvas: #f2f4f6;
       --blue: #2563eb;
@@ -43,12 +51,11 @@
     /* ── Header con navigazione ── */
     .app-header {
       position: sticky; z-index: 40; top: 0; display: flex; min-height: 64px;
-      align-items: center; gap: 22px; padding: 8px 24px; color: #fff; background: #172432;
+      align-items: center; gap: 22px; padding: calc(8px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 8px max(24px, env(safe-area-inset-left)); color: #fff; background: #172432;
       box-shadow: 0 2px 8px rgb(18 33 49 / 14%);
     }
     .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.035em; }
-    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; color: #fff; background: var(--blue); }
-    .brand-mark .icon { width: 25px; height: 25px; }
+    .brand-mark { display: block; width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: contain; }
     .main-tabs { display: flex; flex: 1; align-items: center; gap: 4px; }
     .tab {
       position: relative; display: inline-flex; min-height: 44px; align-items: center; gap: 9px; padding: 0 14px;
@@ -58,18 +65,19 @@
     .tab.active { color: #fff; background: #2d4258; box-shadow: inset 0 -3px 0 #5b8def; }
     .tab-count { display: inline-grid; min-width: 22px; height: 22px; padding: 0 6px; place-items: center; border-radius: 12px; color: #e8eef5; background: #3b5168; font-size: 12px; font-variant-numeric: tabular-nums; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
+    .offline-pill { display: inline-flex; min-height: 32px; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid #6a5a24; border-radius: 16px; color: #f3de94; background: #3b341a; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .offline-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #e9c349; }
     .header-action, .reset-button {
       display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 13px;
       border: 1px solid #495764; border-radius: 9px; color: #f7f9fb; background: transparent; font-size: 13px; font-weight: 650; white-space: nowrap;
     }
     .header-action:hover { border-color: #8392a0; background: #253546; }
-    .reset-button { border-color: var(--blue); background: var(--blue); }
-    .reset-button:hover { border-color: #3974f2; background: #3974f2; }
+    .reset-button:hover { border-color: #e0868c; color: #fff; background: #5a2a31; }
 
     .main-content { width: 100%; max-width: 1760px; margin: 0 auto; padding: 16px 24px 16px; }
     .demo-note {
       display: flex; min-height: 44px; align-items: center; gap: 9px; margin-bottom: 12px; padding: 4px 4px 4px 12px;
-      border: 1px solid #d6e2f5; border-radius: 9px; color: #294d7f; background: #eef4fd; font-size: 13px;
+      border: 1px solid #d6e2f5; border-radius: 9px; color: #294d7f; background: #eef4fd; font-size: 15px; line-height: 1.35;
     }
     .demo-note strong { color: #1e477d; }
     .demo-note > span:nth-child(2) { flex: 1; }
@@ -78,7 +86,7 @@
     .note-close:hover { background: #dce8f9; }
     .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
     .page-heading h1 { margin: 0; color: #182635; font-size: clamp(23px, 2.2vw, 29px); font-weight: 760; letter-spacing: -.035em; line-height: 1.16; }
-    .page-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .page-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
     .set-picker { display: flex; min-height: 52px; align-items: center; gap: 4px; padding: 4px; border: 1px solid #d9e0e6; border-radius: 12px; background: #e9edf1; }
     .set-picker button {
       display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px;
@@ -105,7 +113,7 @@
 
     /* ── Tabellone ── */
     .scoreboard {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 30px; margin-bottom: 14px; padding: 20px 22px 16px;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 30px; margin-bottom: 14px; padding: 20px 17px 16px;
       border: 0; border-radius: 16px; color: #fff; background: var(--ink);
     }
     .sb-left { display: grid; min-width: 0; gap: 14px; align-content: space-between; }
@@ -113,9 +121,16 @@
     .sb-team { display: grid; min-width: 0; justify-items: center; gap: 10px; }
     .sb-name { display: flex; max-width: 100%; align-items: center; gap: 9px; color: #eaf0f6; font-size: 17px; font-weight: 700; }
     .sb-name .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .serve-ball { display: inline-grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #fff; background: var(--blue); visibility: hidden; }
-    .serve-ball.on { visibility: visible; }
-    .serve-ball .icon { width: 18px; height: 18px; }
+    .team-logo { width: 32px; height: 32px; flex: none; border-radius: 50%; }
+    /* Battuta: automatica (passa a chi vince il punto), ma si può spostare a mano toccando l'etichetta tratteggiata */
+    .serve-ball { display: inline-grid; min-height: 44px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; color: inherit; background: transparent; }
+    .serve-pill { display: inline-flex; height: 28px; align-items: center; gap: 5px; padding: 0 9px 0 6px; border: 1px dashed #5d7389; border-radius: 14px; color: #9fb1c2; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; transition: background 120ms ease, border-color 120ms ease, color 120ms ease; }
+    .serve-ball:hover:not(:disabled):not(.on) .serve-pill { border-color: #a9bccd; color: #fff; background: #243a50; }
+    .serve-ball:active:not(:disabled):not(.on) .serve-pill { transform: scale(.95); }
+    .serve-ball.on .serve-pill { border: 1px solid var(--blue); color: #fff; background: var(--blue); }
+    .serve-ball.on { cursor: default; }
+    .serve-ball[hidden-ro] { visibility: hidden; }
+    .serve-pill .icon { width: 16px; height: 16px; }
     .sets-chip { padding: 3px 10px; border: 1px solid #40566b; border-radius: 20px; color: #c9d5e0; font-size: 12px; font-weight: 650; white-space: nowrap; }
     .sb-score { display: flex; align-items: center; gap: 14px; }
     .score-value { min-width: 1.5ch; color: #fff; font-size: clamp(64px, 7.4vw, 96px); font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.06em; line-height: 1; text-align: center; }
@@ -166,15 +181,15 @@
     .pos-name { max-width: 72px; overflow: hidden; color: #e6edf4; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 
     /* ── Matrice di registrazione diretta ── */
-    .matrix-panel { padding: 0 14px 12px; }
+    .matrix-panel { padding: 0 16px 12px; }
     .matrix-panel .panel-heading { align-items: flex-start; margin: 0; padding: 14px 0 10px; }
     .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
-    .legend span { display: inline-flex; align-items: center; gap: 7px; color: #3d4d5c; font-size: 12px; font-weight: 600; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; color: #3d4d5c; font-size: 14px; font-weight: 600; }
     .legend i { display: inline-grid; width: 26px; height: 26px; place-items: center; border: 1px solid #d3dbe3; border-radius: 8px; color: var(--fg); background: var(--hi); }
     .legend i .icon { width: 16px; height: 16px; }
 
     .live-bar {
-      position: sticky; z-index: 25; top: var(--header-h); display: flex; align-items: center; gap: 12px; margin: 0 -14px 10px; padding: 10px 14px;
+      position: sticky; z-index: 25; top: var(--header-h); display: flex; align-items: center; gap: 12px; margin: 0 -16px 10px; padding: 10px 16px;
       border-top: 1px solid #e3e8ec; border-bottom: 1px solid #e3e8ec; background: #fff;
     }
     .live-bar.stuck { box-shadow: 0 6px 14px rgb(20 38 55 / 12%); }
@@ -183,6 +198,7 @@
     .live-bar.stuck .lb-score { display: flex; }
     .lb-score b { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
     .lb-score .lb-team { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+    .lb-logo { width: 24px; height: 24px; flex: none; border-radius: 50%; }
     .lb-score .lb-set { color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .06em; }
     .lb-ball { display: inline-grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; color: #fff; background: var(--blue); }
     .lb-ball .icon { width: 13px; height: 13px; }
@@ -211,7 +227,7 @@
       color: #fff; background: var(--ink); font-size: 14px; font-weight: 720;
     }
     .undo-btn:hover:not(:disabled) { background: #2b4258; }
-    .undo-btn:disabled { color: #566573; background: #e3e8ec; }
+    .undo-btn:disabled { border: 1px dashed #aab6c1; color: #55626e; background: transparent; }
 
     .matrix-wrap { width: 100%; border: 1px solid #e0e6eb; border-radius: 12px; background: #fff; }
     .matrix-wrap.correcting { border: 2px dashed var(--ink); }
@@ -251,7 +267,7 @@
     .matrix td.cell-td.group-start { padding-left: 9px; }
     .matrix td.cell-td:last-child { padding-right: 8px; }
 
-    /* Colore = esito sul punteggio. Verde: punto nostro · Rosso: punto avversario · Blu: buono · Ambra: scarso · Grigio: neutro */
+    /* Colore = esito sul punteggio. Verde: punto nostro · Rosso: punto avversario · Verde acqua: perfetta · Blu: buono · Ambra: scarso · Grigio: neutro */
     .cell {
       --fg: #44525f; --hi: #e4e9ee;
       position: relative; display: grid; width: 100%; min-width: 44px; max-width: 56px; height: 48px; margin: 0 auto; place-items: center;
@@ -260,6 +276,7 @@
     }
     .cell .icon { width: 23px; height: 23px; stroke-width: 2; }
     .tone-point { --fg: #12693f; --hi: #d8f0e2; }
+    .tone-perf { --fg: #0b6470; --hi: #cfeef0; }
     .tone-pos { --fg: #1d53b4; --hi: #dde8fd; }
     .tone-neu { --fg: #4b5864; --hi: #e4e9ee; }
     .tone-neg { --fg: #85570a; --hi: #f9e8bf; }
@@ -280,7 +297,7 @@
       content: "−"; position: absolute; bottom: -7px; left: -5px; display: grid; width: 20px; height: 20px; place-items: center;
       border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--ink); font-size: 14px; font-weight: 800; line-height: 1;
     }
-    .matrix-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+    .matrix-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; margin-top: 10px; color: var(--muted); font-size: 15px; }
     .scroll-hint { display: none; }
     @media (max-width: 1139px) {
       .matrix-wrap { max-height: 78vh; max-height: calc(100dvh - var(--header-h) - var(--livebar-h) - 12px); overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -291,10 +308,11 @@
     .below-grid { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.25fr); gap: 14px; margin-top: 14px; }
     .team-stats, .recent-events, .other-panel { padding: 16px; }
     .stats-scope { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .team-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 15px; }
+    .team-stats { display: flex; flex-direction: column; }
+    .team-stat-grid { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: space-evenly; gap: 16px 15px; }
     .team-stat-grid > div { display: grid; gap: 4px; }
-    .team-stat-grid span { color: #4f5e6c; font-size: 13px; }
-    .team-stat-grid strong { color: #27394b; font-size: 20px; font-weight: 740; font-variant-numeric: tabular-nums; }
+    .team-stat-grid span { color: #4f5e6c; font-size: 15px; }
+    .team-stat-grid strong { color: #27394b; font-size: 26px; font-weight: 740; font-variant-numeric: tabular-nums; }
     .event-list, .full-event-list { display: grid; margin: 0; padding: 0; list-style: none; }
     .event-list li, .full-event-list li { display: grid; min-height: 44px; grid-template-columns: 46px 10px minmax(0, 1fr) auto; align-items: center; gap: 10px; border-bottom: 1px solid #edf0f3; }
     .event-list li:last-child, .full-event-list li:last-child { border-bottom: 0; }
@@ -305,7 +323,7 @@
     .event-marker.substitution { background: #c08826; }
     .event-description { min-width: 0; overflow: hidden; color: #33445a; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
     .event-score { color: #2d4054; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
-    .app-footer { display: flex; justify-content: space-between; gap: 15px; padding: 18px 2px 4px; color: #55636f; font-size: 12px; }
+    .app-footer { display: flex; justify-content: space-between; gap: 15px; padding: 18px 0 4px; color: var(--muted); font-size: 13px; }
 
     /* ── Altre schermate ── */
     .screen { min-width: 0; }
@@ -367,7 +385,7 @@
     }
     @media (max-width: 900px) {
       :root { --header-h: 0px; }
-      .app-header { position: static; flex-wrap: wrap; row-gap: 6px; padding-top: 8px; padding-bottom: 6px; }
+      .app-header { position: static; flex-wrap: wrap; row-gap: 6px; padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 6px; }
       .brand { margin-right: auto; }
       .main-tabs { order: 3; flex-basis: 100%; }
       .tab { flex: 1; justify-content: center; }
@@ -386,7 +404,7 @@
       .reset-button { padding: 0 10px; font-size: 12px; }
       .app-header { padding-right: 10px; padding-left: 10px; }
       .brand { gap: 8px; font-size: 17px; }
-      .brand-mark { width: 34px; height: 34px; }
+      .brand-mark { width: 36px; height: 36px; }
       .hide-sm { display: none; }
       .scoreboard { padding: 14px 12px 12px; }
       .sb-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 6px; }
@@ -395,6 +413,8 @@
       .score-control { width: 44px; height: 48px; }
       .score-value { font-size: 56px; }
       .sb-name { font-size: 14px; }
+      .serve-pill { padding: 0 5px; }
+      .serve-text { display: none; }
       .auto-rotate { margin-left: 0; }
       .rotation-rail { width: 100%; }
       .rotation-rail button { min-width: 0; flex: 1; }
@@ -425,6 +445,15 @@
       dialog { width: 100%; max-height: 90vh; margin-bottom: 0; border-radius: 14px 14px 0 0; }
       .dialog-actions .button { flex: 1; }
     }
+    @media (max-width: 420px) {
+      /* punteggio sopra, − e + sotto: a 320px non escono dallo schermo */
+      .sb-score { display: grid; grid-template-columns: 44px 44px; justify-content: center; gap: 6px; }
+      .sb-score .score-value { grid-column: 1 / -1; grid-row: 1; }
+      .sb-score > .score-control:first-child { grid-column: 1; grid-row: 2; }
+      .sb-score > .score-control:last-child { grid-column: 2; grid-row: 2; }
+      .score-control { width: 44px; height: 44px; }
+      .event-list li { grid-template-columns: 40px 8px minmax(0, 1fr) auto; gap: 8px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
@@ -432,7 +461,7 @@
 </head>
 <body>
   <header class="app-header" id="appHeader">
-    <div class="brand"><span class="brand-mark" id="brandMark"></span><span>VolleyScout</span></div>
+    <div class="brand"><img class="brand-mark" src="./assets/rosa-volley-logo.png" width="42" height="42" alt="GSO RO.SA Volley"><span>VolleyScout</span></div>
     <nav class="main-tabs" aria-label="Navigazione principale">
       <button class="tab active" type="button" data-view="match" data-icon="court" aria-current="page"><span>Partita</span></button>
       <button class="tab" type="button" data-view="players" data-icon="jersey"><span>Giocatrici</span></button>
@@ -440,15 +469,16 @@
       <button class="tab" type="button" data-view="history" data-icon="history"><span>Cronologia</span><span class="tab-count" id="navEventCount">0</span></button>
     </nav>
     <div class="header-actions">
+      <span class="offline-pill" id="offlinePill" role="status" hidden>Offline<span class="hide-sm">&nbsp;· dati sul dispositivo</span></span>
       <button class="header-action" type="button" data-action="edit-match" data-icon="edit" aria-label="Dati partita"><span>Dati partita</span></button>
       <button class="header-action" type="button" data-action="export" data-icon="download" aria-label="Esporta CSV"><span>Esporta CSV</span></button>
-      <button class="reset-button" type="button" data-action="reset-demo"><span>Ripristina<span class="hide-sm"> demo</span></span></button>
+      <button class="reset-button" type="button" data-action="new-match"><span>Nuova<span class="hide-sm"> partita</span></span></button>
     </div>
   </header>
 
   <main class="main-content">
     <section class="screen" id="screen-match">
-      <div class="demo-note" id="demoNote" role="note"><span data-icon="info"></span><span><strong>Demo 2 · registrazione diretta.</strong> Ogni giocatrice ha i suoi pulsanti sempre pronti: un solo tocco registra il fondamentale. Le modifiche si azzerano ricaricando la pagina.</span><button class="note-close" type="button" data-action="dismiss-note" data-icon="cross" aria-label="Chiudi la nota"></button></div>
+      <div class="demo-note" id="demoNote" role="note"><span data-icon="info"></span><span><strong>Demo 2 · registrazione diretta.</strong> Ogni giocatrice ha i suoi pulsanti sempre pronti: un solo tocco registra il fondamentale. I dati restano salvati su questo dispositivo, anche offline.</span><button class="note-close" type="button" data-action="dismiss-note" data-icon="cross" aria-label="Chiudi la nota"></button></div>
       <div class="page-heading">
         <div><h1>Partita in corso</h1><p class="page-subtitle" id="matchSubtitle"></p></div>
         <div class="set-picker" aria-label="Seleziona set">
@@ -465,7 +495,7 @@
         <div class="sb-left">
           <div class="sb-main">
             <div class="sb-team">
-              <div class="sb-name"><span class="serve-ball" id="serveHome" title="Al servizio"></span><span class="label" id="scoreHomeLabel"></span></div>
+              <div class="sb-name"><button class="serve-ball" type="button" id="serveHome" data-action="server" data-side="home"></button><img class="team-logo" src="./assets/rosa-volley-logo.png" width="32" height="32" alt=""><span class="label" id="scoreHomeLabel"></span></div>
               <div class="sb-score">
                 <button class="score-control" type="button" data-action="score" data-side="home" data-delta="-1" data-icon="minus" aria-label="Togli un punto alla squadra di casa"></button>
                 <strong class="score-value" id="scoreHome">0</strong>
@@ -475,7 +505,7 @@
             </div>
             <div class="sb-mid"><span id="setLabel">SET 1</span><span class="live-pill" id="setStatus"></span></div>
             <div class="sb-team">
-              <div class="sb-name"><span class="serve-ball" id="serveAway" title="Al servizio"></span><span class="label" id="scoreAwayLabel"></span></div>
+              <div class="sb-name"><button class="serve-ball" type="button" id="serveAway" data-action="server" data-side="away"></button><img class="team-logo" src="./assets/avversari-logo.svg" width="32" height="32" alt=""><span class="label" id="scoreAwayLabel"></span></div>
               <div class="sb-score">
                 <button class="score-control" type="button" data-action="score" data-side="away" data-delta="-1" data-icon="minus" aria-label="Togli un punto alla squadra ospite"></button>
                 <strong class="score-value" id="scoreAway">0</strong>
@@ -542,7 +572,7 @@
       <div class="page-heading"><div><h1>Cronologia partita</h1><p class="page-subtitle">Eventi recenti, dal più nuovo al più vecchio</p></div></div>
       <section class="other-panel panel"><div class="panel-heading"><h2 id="historyHeading">Eventi</h2><span class="stats-scope">TUTTI I SET</span></div><ol class="full-event-list" id="historyEvents"></ol></section>
     </section>
-    <footer class="app-footer"><span>VolleyScout · Demo 2 locale non sincronizzata</span><span>I nomi e i dati mostrati sono dimostrativi</span></footer>
+    <footer class="app-footer"><span>VolleyScout · dati salvati su questo dispositivo, non sincronizzati</span><span id="storageStatus">Esporta il CSV a fine partita come copia di sicurezza</span></footer>
   </main>
 
   <dialog id="matchDialog" aria-labelledby="matchDialogTitle">
@@ -622,7 +652,7 @@
       { key: 's_pos', group: 'Battuta', label: 'Positiva', short: 'Pos', tone: 'pos', icon: 'check', impact: 0 },
       { key: 's_neu', group: 'Battuta', label: 'Neutra', short: 'Neu', tone: 'neu', icon: 'alert', impact: 0 },
       { key: 's_err', group: 'Battuta', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
-      { key: 'r_perf', group: 'Ricezione', label: 'Perfetta', short: 'Perf', tone: 'pos', icon: 'perfect', impact: 0 },
+      { key: 'r_perf', group: 'Ricezione', label: 'Perfetta', short: 'Perf', tone: 'perf', icon: 'perfect', impact: 0 },
       { key: 'r_pos', group: 'Ricezione', label: 'Positiva', short: 'Pos', tone: 'pos', icon: 'check', impact: 0 },
       { key: 'r_neg', group: 'Ricezione', label: 'Negativa', short: 'Neg', tone: 'neg', icon: 'dash', impact: 0 },
       { key: 'r_err', group: 'Ricezione', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
@@ -637,7 +667,7 @@
       { key: 'd_err', group: 'Difesa', label: 'Errore', short: 'Err', tone: 'err', icon: 'cross', impact: -1 },
     ];
     const LEGEND = [
-      ['point', 'point', 'Punto nostro'], ['perfect', 'pos', 'Perfetta'], ['check', 'pos', 'Positivo / tocco'],
+      ['point', 'point', 'Punto nostro'], ['perfect', 'perf', 'Perfetta'], ['check', 'pos', 'Positivo / tocco'],
       ['alert', 'neu', 'Neutro'], ['dash', 'neg', 'Negativo'], ['stuffed', 'err', 'Murato'], ['cross', 'err', 'Errore'],
     ];
     const ROLE_NAMES = { P: 'Palleggiatrice', S: 'Schiacciatrice', C: 'Centrale', O: 'Opposto', L: 'Libero' };
@@ -720,6 +750,49 @@
       },
     };
     const undoStack = [];
+
+    /* ── Salvataggio sul dispositivo ──
+       Ogni render() salva la partita in localStorage: chiudere Safari, spegnere il tablet o perdere la rete non cancella nulla.
+       La prima apertura (nessun salvataggio) mostra i dati dimostrativi; "Nuova partita" riparte da zero tenendo squadre e roster. */
+    const STORAGE_KEY = 'volleyscout:partita:v1';
+    const UNDO_LIMIT = 60;
+    let storageOk = true;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          v: 1, savedAt: Date.now(), eventSeq,
+          homeTeam: state.homeTeam, awayTeam: state.awayTeam, competition: state.competition,
+          activeSet: state.activeSet, lastActiveSet: state.lastActiveSet, autoRotate: state.autoRotate,
+          noteDismissed: !!state.noteDismissed, sets: state.sets,
+          onCourt: players.filter((player) => player.onCourt).map((player) => player.id),
+          undo: undoStack.slice(-UNDO_LIMIT),
+        }));
+        storageOk = true;
+      } catch (error) {
+        storageOk = false;
+        const status = document.getElementById('storageStatus');
+        if (status) status.textContent = 'Attenzione: salvataggio non riuscito su questo dispositivo. Esporta il CSV.';
+      }
+    }
+    function loadState() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (error) { saved = null; }
+      if (!saved || saved.v !== 1 || !saved.sets) return false;
+      ['homeTeam', 'awayTeam', 'competition', 'activeSet', 'lastActiveSet', 'autoRotate', 'noteDismissed'].forEach((key) => { if (key in saved) state[key] = saved[key]; });
+      state.sets = saved.sets;
+      eventSeq = Math.max(eventSeq, saved.eventSeq || 0);
+      if (Array.isArray(saved.onCourt)) players.forEach((player) => { player.onCourt = saved.onCourt.includes(player.id); });
+      undoStack.splice(0, undoStack.length, ...(saved.undo || []));
+      return true;
+    }
+    function newMatch() {
+      // Squadre, competizione e roster restano; punteggi, statistiche, eventi e annulla ripartono da zero.
+      state.sets = { 1: makeSet(), 2: makeSet(), 3: makeSet(), 4: makeSet(), 5: makeSet() };
+      state.activeSet = 1; state.lastActiveSet = 1; state.activeView = 'match';
+      state.correctionMode = false; state.undone = null; state.flash = null; state.bump = []; state.fresh = false;
+      undoStack.length = 0;
+    }
+    loadState();
     const $ = (selector) => document.querySelector(selector);
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const activeSet = () => state.sets[state.activeSet === 'total' ? state.lastActiveSet : state.activeSet];
@@ -857,9 +930,7 @@
         if (element.children.length === 0 && element.tagName === 'SPAN') element.innerHTML = svg;
         else element.insertAdjacentHTML('afterbegin', svg);
       });
-      $('#brandMark').innerHTML = icon('ball', 25);
-      $('#serveHome').innerHTML = icon('ball', 18);
-      $('#serveAway').innerHTML = icon('ball', 18);
+      ['#serveHome', '#serveAway'].forEach((id) => { $(id).innerHTML = `<span class="serve-pill">${icon('ball', 16)}<span class="serve-text">Batte</span></span>`; });
     }
     function buildMatrixHead() {
       const groupRow = GROUPS.map((group) => {
@@ -912,8 +983,15 @@
         if (state.bump.includes(side)) { void element.offsetWidth; element.classList.add('bump'); }
       });
       state.bump = [];
-      $('#serveHome').classList.toggle('on', !readOnly && set.server === 'home');
-      $('#serveAway').classList.toggle('on', !readOnly && set.server === 'away');
+      [['home', '#serveHome', state.homeTeam], ['away', '#serveAway', state.awayTeam]].forEach(([side, id, team]) => {
+        const btn = $(id); const on = set.server === side;
+        btn.classList.toggle('on', on);
+        btn.toggleAttribute('hidden-ro', readOnly);
+        btn.disabled = readOnly;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.setAttribute('aria-label', on ? `${team} al servizio` : `Metti ${team} al servizio`);
+        btn.title = on ? 'Al servizio' : 'Tocca per mettere al servizio';
+      });
       $('#setLabel').textContent = readOnly ? 'SET TOT.' : `SET ${setNumber}`;
       $('#setsHome').textContent = setsText(setsWon('home'));
       $('#setsAway').textContent = setsText(setsWon('away'));
@@ -933,7 +1011,7 @@
       $('#rotationScope').textContent = readOnly ? 'TOTALE PARTITA' : `SET ${setNumber}`;
       $('#matchSubtitle').textContent = `${state.homeTeam} vs ${state.awayTeam}${state.competition ? ` · ${state.competition}` : ''}`;
       const serving = `<span class="lb-ball" title="Al servizio">${icon('ball', 13)}</span>`;
-      $('#lbScore').innerHTML = `<span class="lb-set">${readOnly ? 'TOT.' : `SET ${setNumber}`}</span>${!readOnly && set.server === 'home' ? serving : ''}<span class="lb-team">${escapeHtml(state.homeTeam)}</span><b>${display.home}</b>–<b>${display.away}</b><span class="lb-team">${escapeHtml(state.awayTeam)}</span>${!readOnly && set.server === 'away' ? serving : ''}`;
+      $('#lbScore').innerHTML = `<span class="lb-set">${readOnly ? 'TOT.' : `SET ${setNumber}`}</span>${!readOnly && set.server === 'home' ? serving : ''}<img class="lb-logo" src="./assets/rosa-volley-logo.png" width="24" height="24" alt=""><span class="lb-team">${escapeHtml(state.homeTeam)}</span><b>${display.home}</b>–<b>${display.away}</b><img class="lb-logo" src="./assets/avversari-logo.svg" width="24" height="24" alt=""><span class="lb-team">${escapeHtml(state.awayTeam)}</span>${!readOnly && set.server === 'away' ? serving : ''}`;
     }
     function playerRow(player, bench, readOnly) {
       const counts = statsFor(player.id);
@@ -1031,6 +1109,7 @@
       }).join('');
     }
     function render() {
+      queueMicrotask(saveState);
       document.querySelectorAll('[data-view]').forEach((button) => {
         const active = button.dataset.view === state.activeView;
         button.classList.toggle('active', active);
@@ -1172,6 +1251,16 @@
           clearNotice();
           render();
         }
+      } else if (action === 'server') {
+        if (isReadOnly()) return showNotice('Seleziona un set per cambiare la battuta.');
+        const set = activeSet(); const side = button.dataset.side;
+        if (set.server === side) return;
+        saveUndo();
+        set.server = side;
+        if (set.homeScore + set.awayScore === 0) set.startingServer = side;
+        addEvent('rotation', `Battuta: ${side === 'home' ? state.homeTeam : state.awayTeam}`);
+        clearNotice();
+        render();
       } else if (action === 'rotation' || action === 'next-rotation') {
         if (isReadOnly()) return showNotice('Seleziona un set per modificare la rotazione.');
         saveUndo();
@@ -1179,15 +1268,15 @@
         set.rotation = action === 'rotation' ? button.dataset.rotation : ROTATIONS[(ROTATIONS.indexOf(set.rotation) + 1) % ROTATIONS.length];
         addEvent('rotation', `Palleggiatrice in ${set.rotation}`);
         render();
-      } else if (action === 'dismiss-note') $('#demoNote').hidden = true;
+      } else if (action === 'dismiss-note') { state.noteDismissed = true; $('#demoNote').hidden = true; saveState(); }
       else if (action === 'edit-match') openMatchDialog();
       else if (action === 'formation') { if (isReadOnly()) return showNotice('Seleziona un set per modificare la formazione.'); openFormationDialog(); }
       else if (action === 'substitution') { if (isReadOnly()) return showNotice('Seleziona un set per registrare un cambio.'); openSubstitutionDialog(); }
       else if (action === 'export') exportCsv();
-      else if (action === 'reset-demo') { if (confirm('Ripristinare i dati iniziali della demo?')) location.reload(); }
+      else if (action === 'new-match') { if (confirm('Iniziare una nuova partita? Punteggi, statistiche ed eventi di questa partita verranno cancellati da questo dispositivo. Esporta prima il CSV se ti serve.')) { newMatch(); clearNotice(); render(); } }
       else if (action === 'close-dialog') button.closest('dialog').close();
     });
-    $('#autoRotate').addEventListener('change', (event) => { state.autoRotate = event.target.checked; });
+    $('#autoRotate').addEventListener('change', (event) => { state.autoRotate = event.target.checked; saveState(); });
     $('#matchForm').addEventListener('submit', (event) => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -1233,6 +1322,13 @@
     hydrateIcons();
     buildMatrixHead();
     render();
+    if (state.noteDismissed) $('#demoNote').hidden = true;
+    const syncOnline = () => { $('#offlinePill').hidden = navigator.onLine; };
+    window.addEventListener('online', syncOnline); window.addEventListener('offline', syncOnline); syncOnline();
+    // Salva anche quando la app va in background (blocco schermo, cambio app).
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+    window.addEventListener('pagehide', saveState);
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
   </script>
 </body>
 </html>
