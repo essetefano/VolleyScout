@@ -277,6 +277,9 @@
     .matrix td.cell-td { min-width: 50px; padding: 5px 3px; }
     .matrix td.cell-td.group-start { padding-left: 9px; }
     .matrix td.cell-td:last-child { padding-right: 8px; }
+    .matrix td.opp-td { padding: 5px 8px 5px 9px; text-align: left; }
+    .opp-quick { position: sticky; left: 185px; display: inline-flex; gap: 8px; }
+    .cell.cell-wide { width: auto; max-width: none; margin: 0; padding: 0 14px; grid-auto-flow: column; gap: 7px; font: inherit; font-size: 14px; font-weight: 720; white-space: nowrap; }
 
     /* Colore = esito sul punteggio. Verde: punto nostro · Rosso: punto avversario · Verde acqua: perfetta · Blu: buono · Ambra: scarso · Grigio: neutro */
     .cell {
@@ -388,8 +391,11 @@
     .dialog-heading h2 { margin: 0; color: #1d2d3c; font-size: 18px; }
     .dialog-content { display: grid; gap: 14px; padding: 0 0 19px; }
     .dialog-content > :not(.dialog-heading) { margin-right: 19px; margin-left: 19px; }
-    /* Zone del punto: campo visto dalla nostra metà, rete in basso; le mani ai lati sono "mani fuori" */
-    .zone-court { display: grid; grid-template-columns: 1fr repeat(3, 1.6fr) 1fr; grid-template-rows: repeat(2, minmax(64px, auto)) auto; gap: 6px; }
+    /* Zone del punto: le mani ai lati della rete sono "mani fuori". Orientamento in zoneCourt(). */
+    .zone-court { display: grid; grid-template-columns: 1fr repeat(3, 1.6fr) 1fr; gap: 6px; }
+    .zone-court .court-label { grid-column: 1 / -1; color: #53616e; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-align: center; }
+    .zone-court[data-side="away"] .zone.hands { align-self: start; }
+    .zone-court[data-side="away"] .net-label { margin: 0 0 -4px; }
     .zone-court .zone { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 64px; padding: 8px; border: 1px solid #cdd7e0; border-radius: 10px; color: #1d2d3c; background: #f4f7fa; font: inherit; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .zone-court .zone small { color: #53616e; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
     .zone-court .zone.hands { align-self: end; min-height: 56px; font-size: 12px; }
@@ -505,6 +511,9 @@
       .heading-buttons { width: 100%; }
       .heading-buttons .button { flex: 1; }
       .matrix .corner, .matrix .player-cell { width: 128px; min-width: 128px; padding-left: 8px; padding-right: 6px; }
+      .opp-quick { left: 137px; flex-wrap: wrap; max-width: calc(100vw - 170px); }
+      .cell.cell-wide { padding: 0 10px; font-size: 13px; gap: 5px; }
+      .cell.cell-wide .icon { display: none; }
       .jersey { width: 32px; height: 32px; font-size: 14px; }
       .pc { gap: 7px; }
       .pc-name { font-size: 14px; }
@@ -703,7 +712,7 @@
           <h3><span class="guide-n">2</span>Durante il set</h3>
           <ul>
             <li><b>Un tocco = un’azione.</b> Ogni giocatrice ha i suoi pulsanti: tocca l’esito del fondamentale (battuta, ricezione, attacco, muro, difesa).</li>
-            <li><b>Avversario</b>: nella riga <b>Generico</b>, in cima alla tabella, segna in fretta un <b>punto</b> degli avversari (punto loro) o un loro <b>errore</b> (punto nostro), senza attribuirlo a una giocatrice. Con <b>Dett.</b> si apre un popup per dire se è stato in attacco o in battuta (Att ✓/✗, Bat ✓/✗).</li>
+            <li><b>Avversario</b>: nella riga <b>Generico</b>, in cima alla tabella, segna in fretta <b>Punto loro</b> o <b>Errore loro</b> (punto nostro), senza attribuirlo a una giocatrice. Con <b>Dettaglio</b> si apre un popup per dire se è stato in attacco o in battuta (Att ✓/✗, Bat ✓/✗).</li>
             <li><b>Colori</b>: verde = punto nostro, rosso = punto avversario, blu = positivo, verde acqua = perfetta, ambra = negativo, grigio = neutro.</li>
             <li><b>Punteggio automatico</b>: ace, punti ed errori aggiornano il tabellone da soli. Per un punto senza fondamentale usa <b>+</b> e <b>−</b> sul tabellone.</li>
             <li><b>Battuta e rotazione</b>: passano da sole a chi vince il punto. Se serve, tocca <span class="guide-chip">BATTE</span> o la posizione <b>P1–P6</b> per correggere.</li>
@@ -848,6 +857,9 @@
     ];
     const findSkill = (key) => SKILLS.find((item) => item.key === key && !item.detail) || OPP_DETAIL.find((item) => item.key === key);
     const OPP_GROUP = 'Avversario';
+    // Colonne della tabella: l'avversario non ha colonne sue, i suoi pulsanti stanno nella riga "Generico" accanto ai nomi.
+    const TABLE_GROUPS = GROUPS.filter((group) => group.id !== OPP_GROUP);
+    const TABLE_SKILLS = SKILLS.filter((skill) => skill.group !== OPP_GROUP);
     // Dopo questi esiti si apre il campo per segnare la zona del punto. Le mani fuori valgono solo sugli attacchi.
     const ZONE_SKILLS = { s_ace: { side: 'home', hands: false }, a_pto: { side: 'home', hands: true }, o_pto: { side: 'away', hands: true }, o_apto: { side: 'away', hands: true } };
     const ZONES = ['1', '2', '3', '4', '5', '6', 'mf2', 'mf4'];
@@ -1114,10 +1126,14 @@
       if (delta > 0 && ZONE_SKILLS[skill.key]) openZoneDialog(player, skill, rotation);
     }
     /* ── Zona del punto ── */
-    function zoneCourt(cell, hands) {
+    /* Punti nostri: la palla cade nel campo avversario, visto dalla nostra panchina (rete in basso, 2‑3‑4).
+       Punti avversari: cade nel nostro campo, disegnato come nel tabellone (rete in alto, 4‑3‑2). */
+    function zoneCourt(cell, hands, side) {
       const handCell = (zone) => hands ? cell(zone) : '<div class="zone hands gap"></div>';
-      return `<div class="gap"></div>${cell('1')}${cell('6')}${cell('5')}<div class="gap"></div>` +
+      if (side === 'home') return `<div class="court-label">CAMPO AVVERSARIO</div><div class="gap"></div>${cell('1')}${cell('6')}${cell('5')}<div class="gap"></div>` +
         `${handCell('mf2')}${cell('2')}${cell('3')}${cell('4')}${handCell('mf4')}<div class="net"></div><div class="net-label">RETE</div>`;
+      return `<div class="gap"></div><div class="net-label">RETE</div><div class="gap"></div><div class="gap"></div><div class="net"></div><div class="gap"></div>${handCell('mf4')}${cell('4')}${cell('3')}${cell('2')}${handCell('mf2')}` +
+        `<div class="gap"></div>${cell('5')}${cell('6')}${cell('1')}<div class="gap"></div><div class="court-label">NOSTRO CAMPO</div>`;
     }
     function openOppDetail() {
       if (isReadOnly()) return showNotice('Seleziona un set per registrare un’azione.');
@@ -1138,10 +1154,11 @@
       const at = courtAt(activeSet(), rotation);
       pendingZone = { setId: state.activeSet, seq: activeSet().history[0].seq, skill: skill.key, playerId: player.id, side: config.side, at };
       $('#zoneTitle').textContent = config.side === 'home' ? 'Dove abbiamo fatto punto?' : 'Dove hanno fatto punto gli avversari?';
-      $('#zoneCopy').textContent = `${skill.group} · ${skill.label}${player === GENERIC ? '' : ` · #${player.number} ${player.name}`}. Tocca la zona${config.hands ? ' o le mani per le mani fuori' : ''}.`;
+      $('#zoneCopy').textContent = `${skill.group} · ${skill.label}${player === GENERIC ? '' : ` · #${player.number} ${player.name}`}. Tocca la zona ${config.side === 'home' ? 'del campo avversario' : 'del nostro campo'}${config.hands ? ' o le mani per le mani fuori' : ''}.`;
+      $('#zonePicker').dataset.side = config.side;
       $('#zonePicker').innerHTML = zoneCourt((zone) => zone.startsWith('mf')
         ? `<button type="button" class="zone hands" data-action="zone" data-zone="${zone}" aria-label="Mani fuori">${icon('hand', 22)}<small>MANI FUORI</small></button>`
-        : zoneButton(zone, players.find((item) => item.id === at[`P${zone}`])), config.hands);
+        : zoneButton(zone, config.side === 'away' ? players.find((item) => item.id === at[`P${zone}`]) : null), config.hands, config.side);
       $('#zoneDialog').showModal();
     }
     function zoneButton(zone, player) {
@@ -1155,7 +1172,7 @@
       const set = state.sets[pending.setId];
       const event = set.history.find((item) => item.seq === pending.seq);
       if (!event) return;
-      const zonePlayer = zone.startsWith('mf') ? null : players.find((item) => item.id === pending.at[`P${zone}`]);
+      const zonePlayer = pending.side !== 'away' || zone.startsWith('mf') ? null : players.find((item) => item.id === pending.at[`P${zone}`]);
       set.zones.push({ seq: pending.seq, side: pending.side, skill: pending.skill, playerId: pending.playerId, zone, zonePlayerId: zonePlayer?.id || null });
       event.description += ` · ${zoneName(zone)}${zonePlayer ? ` (in zona #${zonePlayer.number} ${zonePlayer.name})` : ''}`;
       if (zonePlayer) showNotice(`${zoneName(zone)}: c’era #${zonePlayer.number} ${zonePlayer.name}.`);
@@ -1180,7 +1197,7 @@
           const label = zone.startsWith('mf') ? 'MANI FUORI' : `ZONA ${zone}`;
           return `<div class="zone${zone.startsWith('mf') ? ' hands' : ''}${count && count === max ? ' top' : ''}" style="--share:${(max ? count / max : 0) * .55}"><b>${total ? Math.round(share * 100) : 0}%</b><small>${label} · ${count}</small></div>`;
         };
-        return `<div class="zone-map ${cls}"><h3>${title}<span>${total} con zona</span></h3><div class="zone-court">${zoneCourt(cell, true)}</div></div>`;
+        return `<div class="zone-map ${cls}"><h3>${title}<span>${total} con zona</span></h3><div class="zone-court" data-side="${side}">${zoneCourt(cell, true, side)}</div></div>`;
       }).join('');
     }
     function showNotice(message) { const notice = $('#notice'); notice.textContent = message; notice.hidden = false; }
@@ -1204,11 +1221,11 @@
       ['#serveHome', '#serveAway'].forEach((id) => { $(id).innerHTML = `<span class="serve-pill">${icon('ball', 16)}<span class="serve-text">Batte</span></span>`; });
     }
     function buildMatrixHead() {
-      const groupRow = GROUPS.map((group) => {
+      const groupRow = TABLE_GROUPS.map((group) => {
         const span = SKILLS.filter((skill) => skill.group === group.id).length;
         return `<th class="group-head group-start" colspan="${span}" data-group="${group.id}"><span class="group-title">${icon(group.icon, 22)}${group.id}</span></th>`;
       }).join('');
-      const subRow = GROUPS.map((group) => SKILLS.filter((skill) => skill.group === group.id).map((skill, index) => `<th class="${index === 0 ? 'group-start' : ''}" data-skill="${skill.key}">${skill.short}</th>`).join('')).join('');
+      const subRow = TABLE_GROUPS.map((group) => SKILLS.filter((skill) => skill.group === group.id).map((skill, index) => `<th class="${index === 0 ? 'group-start' : ''}" data-skill="${skill.key}">${skill.short}</th>`).join('')).join('');
       $('#matrixHead').innerHTML = `<tr class="group-head"><th class="corner" rowspan="2">GIOCATRICE</th>${groupRow}</tr><tr class="sub-head">${subRow}</tr>`;
       $('#legend').innerHTML = LEGEND.map(([name, tone, label]) => `<span><i class="tone-${tone}">${icon(name, 16)}</i>${label}</span>`).join('');
     }
@@ -1303,25 +1320,27 @@
       const cells = skillCells(player, counts, readOnly);
       return `<tr class="player-tr ${bench ? 'bench-row' : ''}"><th class="player-cell" scope="row"><div class="pc"><span class="jersey">${player.number}</span><span class="pc-main"><span class="pc-name">${escapeHtml(player.name)}</span><span class="pc-meta"><span class="role-badge role-${player.role.toLowerCase()}" title="${ROLE_NAMES[player.role]}">${player.role}</span><span class="pc-stats"><b>${derived.points}</b> PT · <b>${derived.errors}</b> ERR</span></span></span></div></th>${cells}</tr>`;
     }
-    // Riga "Generico": solo le colonne Avversario sono attive; nelle righe delle giocatrici quelle colonne restano vuote.
+    // Riga "Generico": i pulsanti dell'avversario, con il testo, subito accanto ai nomi e sempre visibili anche se la tabella scorre di lato.
+    const OPP_TEXT = { o_pto: 'Punto loro', o_err: 'Errore loro', o_more: 'Dettaglio' };
     function genericRow(readOnly) {
       const counts = statsFor(GENERIC.id);
-      return `<tr class="player-tr generic-row"><th class="player-cell" scope="row"><div class="pc"><span class="jersey">${icon('opponent', 20)}</span><span class="pc-main"><span class="pc-name">${GENERIC.name}</span><span class="pc-meta"><span class="pc-stats"><b>${counts.o_pto + (counts.o_apto || 0)}</b> PT AVV · <b>${counts.o_err + (counts.o_aerr || 0) + (counts.o_serr || 0)}</b> ERR AVV</span></span></span></div></th>${skillCells(GENERIC, counts, readOnly)}</tr>`;
+      const buttons = SKILLS.filter((skill) => skill.group === OPP_GROUP).map((skill) => {
+        const count = skill.detail ? OPP_DETAIL.reduce((sum, item) => sum + (counts[item.key] || 0), 0) : counts[skill.key] || 0;
+        const off = readOnly || (state.correctionMode && count === 0);
+        const flash = state.flash === `${GENERIC.id}:${skill.key}` ? ' flash' : '';
+        const action = skill.detail ? 'data-action="opp-detail"' : `data-action="skill" data-player="${GENERIC.id}"`;
+        const label = skill.detail ? 'Assegnazione dettagliata avversario' : `${state.correctionMode ? 'Correggi' : 'Registra'}: Avversario ${skill.label}`;
+        return `<button type="button" class="cell cell-wide tone-${skill.tone}${count ? ' has' : ''}${flash}" ${action} data-skill="${skill.key}" aria-label="${label}${count ? ` (${count})` : ''}" ${off ? 'disabled' : ''}>${icon(skill.icon, 21)}<span>${OPP_TEXT[skill.key]}</span>${count ? `<span class="cell-count">${count}</span>` : ''}</button>`;
+      }).join('');
+      return `<tr class="player-tr generic-row"><th class="player-cell" scope="row"><div class="pc"><span class="jersey">${icon('opponent', 20)}</span><span class="pc-main"><span class="pc-name">${GENERIC.name}</span><span class="pc-meta"><span class="pc-stats"><b>${counts.o_pto + (counts.o_apto || 0)}</b> PT · <b>${counts.o_err + (counts.o_aerr || 0) + (counts.o_serr || 0)}</b> ERR</span></span></span></div></th><td class="cell-td opp-td" colspan="${TABLE_SKILLS.length}"><div class="opp-quick">${buttons}</div></td></tr>`;
     }
     function skillCells(player, counts, readOnly) {
-      const generic = player === GENERIC;
-      return GROUPS.map((group) => SKILLS.filter((skill) => skill.group === group.id).map((skill, index) => {
-        if (generic !== (group.id === OPP_GROUP)) return `<td class="cell-td empty ${index === 0 ? 'group-start' : ''}"></td>`;
-        if (skill.detail) {
-          const total = OPP_DETAIL.reduce((sum, item) => sum + (counts[item.key] || 0), 0);
-          const off = readOnly || (state.correctionMode && total === 0);
-          return `<td class="cell-td"><button type="button" class="cell tone-neu${total ? ' has' : ''}" data-action="opp-detail" data-skill="${skill.key}" aria-label="Assegnazione dettagliata avversario${total ? ` (${total})` : ''}" ${off ? 'disabled' : ''}>${icon(skill.icon, 23)}${total ? `<span class="cell-count">${total}</span>` : ''}</button></td>`;
-        }
+      return TABLE_GROUPS.map((group) => SKILLS.filter((skill) => skill.group === group.id).map((skill, index) => {
         const count = counts[skill.key] || 0;
         const disabled = readOnly || (state.correctionMode && count === 0);
         const verb = state.correctionMode ? 'Correggi' : 'Registra';
         const flash = state.flash === `${player.id}:${skill.key}` ? ' flash' : '';
-        const label = `${verb}: ${skill.group} ${skill.label}${generic ? '' : ` · #${player.number} ${player.name}`}${count ? ` (${count})` : ''}`;
+        const label = `${verb}: ${skill.group} ${skill.label} · #${player.number} ${player.name}${count ? ` (${count})` : ''}`;
         return `<td class="cell-td ${index === 0 ? 'group-start' : ''}"><button type="button" class="cell tone-${skill.tone}${count ? ' has' : ''}${flash}" data-action="skill" data-player="${player.id}" data-skill="${skill.key}" aria-label="${escapeHtml(label)}" ${disabled ? 'disabled' : ''}>${icon(skill.icon, 23)}${count ? `<span class="cell-count">${count}</span>` : ''}</button></td>`;
       }).join('')).join('');
     }
@@ -1332,7 +1351,7 @@
       const liberoIds = set.liberoIds || [];
       const liberos = players.filter((player) => liberoIds.includes(player.id) && !set.currentCourt.includes(player.id)).sort((a, b) => a.number - b.number);
       const bench = players.filter((player) => !set.currentCourt.includes(player.id) && !liberoIds.includes(player.id)).sort((a, b) => a.number - b.number);
-      const span = 1 + SKILLS.length;
+      const span = 1 + TABLE_SKILLS.length;
       const label = (text) => `<tr class="label-row"><td colspan="${span}"><span>${text}</span></td></tr>`;
       $('#matrixBody').innerHTML = label('AVVERSARIO') + genericRow(readOnly) + label(`IN CAMPO · ${court.length}/6`) + court.map((player) => playerRow(player, false, readOnly)).join('') +
         (liberos.length ? label(`LIBERI · ${liberos.length}`) + liberos.map((player) => playerRow(player, false, readOnly)).join('') : '') +
@@ -1460,7 +1479,8 @@
       if (!cell || cell.disabled) return;
       clearHot();
       document.querySelector(`th[data-skill="${cell.dataset.skill}"]`)?.classList.add('hot');
-      document.querySelector(`th[data-group="${SKILLS.find((skill) => skill.key === cell.dataset.skill).group}"]`)?.classList.add('hot');
+      const group = SKILLS.find((skill) => skill.key === cell.dataset.skill)?.group;
+      if (group) document.querySelector(`th[data-group="${group}"]`)?.classList.add('hot');
     });
     ['pointerup', 'pointercancel'].forEach((name) => document.addEventListener(name, () => window.setTimeout(clearHot, 160)));
 
