@@ -2,7 +2,7 @@
    Salva sul dispositivo la app e le sue immagini, così funziona in palestra senza rete.
    Strategia: risponde subito dalla copia salvata e, se c'è rete, scarica in background la versione nuova,
    che viene usata alla prossima apertura. Per pubblicare un aggiornamento basta cambiare VERSION. */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `volleyscout-${VERSION}`;
 const FILES = [
   './',

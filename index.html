@@ -1111,7 +1111,7 @@
       addEvent('skill', `${delta < 0 ? 'Correzione · ' : ''}${skill.group} · ${skill.label}${player === GENERIC ? '' : ` · #${player.number} ${player.name}`}`);
       clearNotice();
       render();
-      if (delta > 0 && ZONE_SKILLS[skill.key]) openZoneDialog(player, skill);
+      if (delta > 0 && ZONE_SKILLS[skill.key]) openZoneDialog(player, skill, rotation);
     }
     /* ── Zona del punto ── */
     function zoneCourt(cell, hands) {
@@ -1132,15 +1132,20 @@
       }).join('')}</div></section>`).join('');
       $('#oppDetailDialog').showModal();
     }
-    function openZoneDialog(player, skill) {
+    // rotation è quella dell'azione: dopo un cambio palla la rotazione è già avanzata.
+    function openZoneDialog(player, skill, rotation) {
       const config = ZONE_SKILLS[skill.key];
-      pendingZone = { setId: state.activeSet, seq: activeSet().history[0].seq, skill: skill.key, playerId: player.id, side: config.side };
+      const at = courtAt(activeSet(), rotation);
+      pendingZone = { setId: state.activeSet, seq: activeSet().history[0].seq, skill: skill.key, playerId: player.id, side: config.side, at };
       $('#zoneTitle').textContent = config.side === 'home' ? 'Dove abbiamo fatto punto?' : 'Dove hanno fatto punto gli avversari?';
       $('#zoneCopy').textContent = `${skill.group} · ${skill.label}${player === GENERIC ? '' : ` · #${player.number} ${player.name}`}. Tocca la zona${config.hands ? ' o le mani per le mani fuori' : ''}.`;
       $('#zonePicker').innerHTML = zoneCourt((zone) => zone.startsWith('mf')
         ? `<button type="button" class="zone hands" data-action="zone" data-zone="${zone}" aria-label="Mani fuori">${icon('hand', 22)}<small>MANI FUORI</small></button>`
-        : `<button type="button" class="zone" data-action="zone" data-zone="${zone}" aria-label="Zona ${zone}">${zone}</button>`, config.hands);
+        : zoneButton(zone, players.find((item) => item.id === at[`P${zone}`])), config.hands);
       $('#zoneDialog').showModal();
+    }
+    function zoneButton(zone, player) {
+      return `<button type="button" class="zone" data-action="zone" data-zone="${zone}" aria-label="Zona ${zone}${player ? `, numero ${player.number} ${escapeHtml(player.name)}` : ''}">${zone}${player ? `<small>#${player.number} ${escapeHtml(player.name)}</small>` : ''}</button>`;
     }
     function recordZone(zone) {
       const pending = pendingZone;
@@ -1150,8 +1155,10 @@
       const set = state.sets[pending.setId];
       const event = set.history.find((item) => item.seq === pending.seq);
       if (!event) return;
-      set.zones.push({ seq: pending.seq, side: pending.side, skill: pending.skill, playerId: pending.playerId, zone });
-      event.description += ` · ${zoneName(zone)}`;
+      const zonePlayer = zone.startsWith('mf') ? null : players.find((item) => item.id === pending.at[`P${zone}`]);
+      set.zones.push({ seq: pending.seq, side: pending.side, skill: pending.skill, playerId: pending.playerId, zone, zonePlayerId: zonePlayer?.id || null });
+      event.description += ` · ${zoneName(zone)}${zonePlayer ? ` (in zona #${zonePlayer.number} ${zonePlayer.name})` : ''}`;
+      if (zonePlayer) showNotice(`${zoneName(zone)}: c’era #${zonePlayer.number} ${zonePlayer.name}.`);
       state.fresh = true;
       render();
     }
@@ -1216,11 +1223,16 @@
         }
       });
     }
-    function renderCourt() {
-      const set = activeSet();
-      const rotationIndex = ROTATIONS.indexOf(set.rotation);
+    // Chi occupa ogni posizione (P1–P6) con la formazione in campo e la rotazione indicata.
+    function courtAt(set, rotation = set.rotation) {
+      const rotationIndex = ROTATIONS.indexOf(rotation);
       const at = {};
       set.currentCourt.forEach((id, index) => { at[ROTATIONS[(rotationIndex + index) % 6]] = id; });
+      return at;
+    }
+    function renderCourt() {
+      const set = activeSet();
+      const at = courtAt(set);
       const setterId = set.currentCourt[0];
       const homeServes = set.server === 'home' && !isReadOnly();
       $('#court').innerHTML = COURT_LAYOUT.map((position) => {
