@@ -489,6 +489,11 @@
     .dialog-copy { margin: 0; color: #46566a; font-size: 14px; line-height: 1.5; }
     .dialog-field { display: grid; gap: 6px; color: #2d4053; font-size: 13px; font-weight: 700; }
     .dialog-field input, .dialog-field select { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #c3ced8; border-radius: 9px; color: #263747; background: #fff; font-size: 15px; }
+    /* Formazione: le sei posizioni come sul campo del tabellone (rete in alto, 4-3-2 / 5-6-1). */
+    .lineup-court { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; padding-top: 14px; border-top: 6px solid #223446; }
+    .lineup-pos { display: grid; gap: 4px; color: #2d4053; font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+    .lineup-pos select { width: 100%; height: 48px; padding: 0 8px; border: 1px solid #c3ced8; border-radius: 9px; color: #263747; background: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+    .lineup-pos select.dup { border-color: #b0323a; background: #fdf1f2; }
     .dialog-player-list { display: grid; max-height: 280px; overflow: auto; border: 1px solid #e0e6eb; border-radius: 9px; }
     .dialog-player { display: grid; min-height: 52px; grid-template-columns: 24px 36px minmax(0, 1fr) 26px; align-items: center; gap: 10px; padding: 5px 12px; border-bottom: 1px solid #edf0f2; cursor: pointer; }
     .dialog-player:last-child { border-bottom: 0; }
@@ -742,11 +747,11 @@
   <dialog id="formationDialog" aria-labelledby="formationTitle">
     <form class="dialog-content" id="formationForm">
       <div class="dialog-heading"><h2 id="formationTitle">Formazione</h2><button class="button button-outline" type="button" data-action="close-dialog">Chiudi</button></div>
-      <p class="dialog-copy">Seleziona sei giocatrici per il sestetto e, sotto, fino a due liberi.</p>
-      <div class="dialog-player-list" id="formationPlayers"></div>
+      <p class="dialog-copy">Scegli chi parte in ogni posizione, come sul referto, e indica la palleggiatrice. Sotto, fino a due liberi.</p>
+      <div class="lineup-court" id="formationCourt"></div>
+      <label class="dialog-field">Palleggiatrice<select name="setter"></select></label>
       <fieldset class="libero-pick" id="liberoPick"><legend>Liberi del set (max 2)</legend><div id="formationLiberos"></div></fieldset>
-      <label class="dialog-field">Posizione iniziale della palleggiatrice<select name="rotation"></select></label>
-      <p class="form-error" id="formationError" hidden>Seleziona esattamente sei giocatrici.</p>
+      <p class="form-error" id="formationError" hidden>Scegli una giocatrice per ogni posizione.</p>
       <div class="dialog-actions"><button class="button button-primary" type="submit">Applica formazione</button></div>
     </form>
   </dialog>
@@ -759,7 +764,7 @@
           <ul>
             <li><b>Giocatrici</b>: controlla la rosa. Aggiungi, modifica numero, nome e ruolo, oppure rimuovi chi non c’è.</li>
             <li><b>Dati partita</b>: nomi delle due squadre e competizione.</li>
-            <li><b>Formazione</b> (sotto il tabellone): scegli le sei titolari, fino a due liberi e la posizione della palleggiatrice.</li>
+            <li><b>Formazione</b> (sotto il tabellone): scegli chi parte in ogni posizione (come sul referto), la palleggiatrice e fino a due liberi.</li>
             <li><b>Chi batte</b>: a inizio set il tabellone chiede chi serve per primo. Tocca la squadra. Puoi cambiarlo dopo con l’etichetta tratteggiata <span class="guide-chip">BATTE</span>.</li>
           </ul>
         </section>
@@ -1647,13 +1652,34 @@
     }
     function openFormationDialog() {
       const set = activeSet();
-      $('#formationPlayers').innerHTML = players.map((player) => `<label class="dialog-player"><input type="checkbox" name="starter" value="${player.id}" ${set.currentCourt.includes(player.id) ? 'checked' : ''}><span class="jersey">${player.number}</span><span class="player-name">${escapeHtml(player.name)}</span><span class="role-badge role-${player.role.toLowerCase()}">${player.role}</span></label>`).join('');
+      const at = courtAt(set);
+      const roster = [...players].sort((a, b) => a.number - b.number);
+      const options = (selectedId) => '<option value="">—</option>' + roster.map((player) => `<option value="${player.id}" ${player.id === selectedId ? 'selected' : ''}>#${player.number} ${escapeHtml(player.name)} · ${player.role}</option>`).join('');
+      $('#formationCourt').innerHTML = COURT_LAYOUT.map((position) => `<label class="lineup-pos">POSIZIONE ${position.slice(1)}<select name="pos-${position}">${options(at[position])}</select></label>`).join('');
+      updateFormationSetter(set.currentCourt[0]);
       const liberoCandidates = players.filter((player) => player.role === 'L').sort((a, b) => a.number - b.number);
       $('#liberoPick').hidden = liberoCandidates.length === 0;
       $('#formationLiberos').innerHTML = liberoCandidates.map((player) => `<label class="dialog-player"><input type="checkbox" name="libero" value="${player.id}" ${(set.liberoIds || []).includes(player.id) ? 'checked' : ''}><span class="jersey">${player.number}</span><span class="player-name">${escapeHtml(player.name)}</span><span class="role-badge role-l">L</span></label>`).join('');
-      $('#formationForm').elements.rotation.innerHTML = ROTATIONS.map((rotation) => `<option value="${rotation}" ${rotation === set.rotation ? 'selected' : ''}>${rotation}</option>`).join('');
       $('#formationError').hidden = true;
       $('#formationDialog').showModal();
+    }
+    // Posizione → id scelto nella finestra Formazione.
+    function formationPicks() {
+      const form = $('#formationForm');
+      return Object.fromEntries(ROTATIONS.map((position) => [position, form.elements[`pos-${position}`].value]));
+    }
+    // La palleggiatrice si sceglie fra le sei in campo; resta quella di prima se è ancora schierata, altrimenti la prima con ruolo P.
+    function updateFormationSetter(preferredId) {
+      const form = $('#formationForm');
+      const picks = formationPicks();
+      const ids = [...new Set(Object.values(picks).filter(Boolean))];
+      const chosen = ids.map((id) => players.find((player) => player.id === id)).filter(Boolean);
+      const keep = preferredId ?? form.elements.setter.value;
+      const setterId = chosen.some((player) => player.id === keep) ? keep : (chosen.find((player) => player.role === 'P') || chosen[0])?.id;
+      form.elements.setter.innerHTML = chosen.length ? chosen.map((player) => `<option value="${player.id}" ${player.id === setterId ? 'selected' : ''}>#${player.number} ${escapeHtml(player.name)} · posizione ${Object.keys(picks).find((position) => picks[position] === player.id).slice(1)}</option>`).join('') : '<option value="">—</option>';
+      const counts = {};
+      Object.values(picks).forEach((id) => { if (id) counts[id] = (counts[id] || 0) + 1; });
+      form.querySelectorAll('.lineup-pos select').forEach((select) => select.classList.toggle('dup', counts[select.value] > 1));
     }
     function openSubstitutionDialog() {
       const set = activeSet();
@@ -1804,18 +1830,27 @@
       $('#matchDialog').close();
       render();
     });
+    $('#formationForm').addEventListener('change', (event) => { if (event.target.closest('.lineup-pos')) updateFormationSetter(); });
     $('#formationForm').addEventListener('submit', (event) => {
       event.preventDefault();
-      const selected = [...event.currentTarget.querySelectorAll('[name="starter"]:checked')].map((input) => input.value);
+      const picks = formationPicks();
+      const selected = Object.values(picks);
       const liberosPicked = [...event.currentTarget.querySelectorAll('[name="libero"]:checked')].map((input) => input.value);
+      const setterId = event.currentTarget.elements.setter.value;
       const formationFail = (message) => { $('#formationError').textContent = message; $('#formationError').hidden = false; };
-      if (selected.length !== 6) return formationFail('Seleziona esattamente sei giocatrici per il sestetto.');
+      if (selected.some((id) => !id)) return formationFail('Scegli una giocatrice per ogni posizione.');
+      if (new Set(selected).size !== 6) return formationFail('Ogni giocatrice può stare in una sola posizione: correggi quelle in rosso.');
       if (liberosPicked.length > 2) return formationFail('Puoi indicare al massimo due liberi.');
+      if (liberosPicked.some((id) => selected.includes(id))) return formationFail('Un libero non può essere anche nel sestetto di partenza.');
+      if (!selected.includes(setterId)) return formationFail('Indica la palleggiatrice.');
       saveUndo();
       const set = activeSet();
-      set.currentCourt = buildRing(selected);
+      // Il giro parte dalla palleggiatrice e segue l'ordine di rotazione (P1, P6, P5, P4, P3, P2).
+      const setterPosition = ROTATIONS.find((position) => picks[position] === setterId);
+      const start = ROTATIONS.indexOf(setterPosition);
+      set.currentCourt = ROTATIONS.map((_, index) => picks[ROTATIONS[(start + index) % 6]]);
       set.liberoIds = liberosPicked;
-      set.rotation = event.currentTarget.elements.rotation.value;
+      set.rotation = setterPosition;
       players.forEach((player) => { player.onCourt = selected.includes(player.id); });
       addEvent('rotation', 'Formazione aggiornata');
       $('#formationDialog').close();
