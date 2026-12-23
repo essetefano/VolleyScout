@@ -693,6 +693,7 @@
           </div>
           <div class="last-action empty" id="lastAction" role="status" aria-live="polite"></div>
           <button class="undo-btn" type="button" data-action="undo" data-icon="undo" disabled>Annulla</button>
+          <button class="button button-primary" id="nextSet" type="button" data-action="set" hidden></button>
         </div>
         <div class="matrix-wrap" id="matrixWrap">
           <table class="matrix" id="matrix"><thead id="matrixHead"></thead><tbody id="matrixBody"></tbody></table>
@@ -790,6 +791,7 @@
         <section>
           <h3><span class="guide-n">4</span>Set e statistiche</h3>
           <ul>
+            <li><b>Fine set</b>: a set concluso compare <b>Vai al set</b> accanto ad Annulla. Il set nuovo riprende la formazione iniziale del precedente: se cambia, correggila da <b>Formazione</b>.</li>
             <li>Passa da un set all’altro con i pulsanti <b>Set 1–5</b>. <b>Totale</b> mostra la partita intera, in sola lettura.</li>
             <li><b>Giocatrici</b>, <b>Rotazioni</b> e <b>Cronologia</b> riassumono statistiche, rendimento per rotazione ed eventi.</li>
           </ul>
@@ -1127,6 +1129,8 @@
     }
     function addPoint(side) {
       const set = activeSet();
+      // Sestetto al primo punto: è quello che passa al set successivo, senza i cambi fatti dopo.
+      if (set.homeScore + set.awayScore === 0) set.start = { court: [...set.currentCourt], liberoIds: [...(set.liberoIds || [])], rotation: set.rotation };
       const previousServer = set.server;
       if (side === 'home') {
         set.homeScore += 1;
@@ -1137,6 +1141,17 @@
         set.rotationStats[set.rotation].pointsAgainst += 1;
       }
       set.server = side;
+    }
+    // Un set ancora intatto riprende la formazione iniziale del set precedente.
+    function inheritFormation(number) {
+      const set = state.sets[number];
+      const previous = state.sets[number - 1];
+      if (!previous?.history.length || set.history.length || set.homeScore + set.awayScore > 0) return;
+      // Le partite salvate prima di questa versione non hanno "start": vale chi è in campo.
+      const from = previous.start || { court: previous.currentCourt, liberoIds: previous.liberoIds, rotation: previous.rotation };
+      set.currentCourt = [...from.court];
+      set.liberoIds = from.liberoIds.filter((id) => players.some((player) => player.id === id && player.role === 'L'));
+      set.rotation = from.rotation;
     }
     function score(side, delta) {
       const set = activeSet();
@@ -1292,7 +1307,7 @@
       $('#legend').innerHTML = LEGEND.map(([name, tone, label]) => `<span><i class="tone-${tone}">${icon(name, 16)}</i>${label}</span>`).join('');
     }
     function renderSetPicker() {
-      document.querySelectorAll('[data-action="set"]').forEach((button) => {
+      document.querySelectorAll('[data-action="set"]:not(#nextSet)').forEach((button) => {
         const value = button.dataset.set === 'total' ? 'total' : Number(button.dataset.set);
         button.classList.toggle('active', value === state.activeSet);
         if (value !== 'total') {
@@ -1359,6 +1374,10 @@
       $('#setsHome').textContent = setsText(setsWon('home'));
       $('#setsAway').textContent = setsText(setsWon('away'));
       const completed = !readOnly && setWon(set, Number(setNumber));
+      const next = $('#nextSet');
+      next.hidden = !completed || setNumber === 5 || Math.max(setsWon('home'), setsWon('away')) >= 3;
+      next.dataset.set = setNumber + 1;
+      next.textContent = `Set ${setNumber} finito · Vai al set ${setNumber + 1}`;
       const status = $('#setStatus');
       status.className = completed || readOnly ? 'status-pill' : 'live-pill';
       status.innerHTML = completed ? 'SET CONCLUSO' : readOnly ? 'RIEPILOGO' : '<i class="live-dot"></i> IN CORSO';
@@ -1699,7 +1718,7 @@
     /* ── Rosa: aggiungi, modifica, rimuovi ── */
     function rosterError(message) { const box = $('#rosterError'); box.textContent = message || ''; box.hidden = !message; }
     function playerUsed(playerId) {
-      return Object.values(state.sets).some((set) => set.currentCourt.includes(playerId)
+      return Object.values(state.sets).some((set) => set.currentCourt.includes(playerId) || set.start?.court.includes(playerId)
         || Object.values(set.stats[playerId] || {}).some((count) => count > 0));
     }
     function addPlayer(form) {
@@ -1769,10 +1788,12 @@
       else if (action === 'mode') { state.correctionMode = button.dataset.mode === 'fix'; render(); }
       else if (action === 'set') {
         state.activeSet = button.dataset.set === 'total' ? 'total' : Number(button.dataset.set);
-        if (state.activeSet !== 'total') state.lastActiveSet = state.activeSet;
+        if (state.activeSet !== 'total') { state.lastActiveSet = state.activeSet; inheritFormation(state.activeSet); }
         state.undone = null;
         clearNotice();
         render();
+        // In cima c'è la domanda su chi batte per primo.
+        if (button.id === 'nextSet') window.scrollTo(0, 0);
       } else if (action === 'undo') {
         const previous = undoStack.pop();
         if (previous) {
@@ -1850,6 +1871,8 @@
       const start = ROTATIONS.indexOf(setterPosition);
       set.currentCourt = ROTATIONS.map((_, index) => picks[ROTATIONS[(start + index) % 6]]);
       set.liberoIds = liberosPicked;
+      // Formazione corretta a set iniziato: si corregge anche quella iniziale, tolte le rotazioni già fatte.
+      if (set.start) set.start = { court: [...set.currentCourt], liberoIds: [...liberosPicked], rotation: ROTATIONS[(ROTATIONS.indexOf(set.start.rotation) + start - ROTATIONS.indexOf(set.rotation) + 6) % 6] };
       set.rotation = setterPosition;
       players.forEach((player) => { player.onCourt = selected.includes(player.id); });
       addEvent('rotation', 'Formazione aggiornata');
